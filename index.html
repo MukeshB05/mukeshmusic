@@ -32,10 +32,17 @@ body{background:#0f172a;color:#e2e8f0;font-family:system-ui,-apple-system,sans-s
 .search-bar:focus{border-color:var(--primary);outline:none}
 .genre-tag{background:#334155;color:#e2e8f0;padding:.375rem .75rem;border-radius:.75rem;margin:.2rem;cursor:pointer;transition:all .2s}
 .genre-tag:hover,.genre-tag.on{background:var(--primary)}
-/* home genres bar (modern compact model) */
+/* home language + genres bar (modern compact model) */
 #genre-bar{margin-bottom:1rem}
-.gb-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem;gap:.5rem}
-.gb-title{display:flex;align-items:center;gap:.45rem;font-size:.82rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#94a3b8}
+.gb-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.55rem;gap:.6rem;flex-wrap:wrap}
+.gb-lang-wrap{display:inline-flex;align-items:center;gap:.4rem;position:relative;background:#1e293b;border:1px solid #334155;border-radius:999px;padding:.24rem .7rem .24rem .62rem;transition:border-color .2s,background .2s}
+.gb-lang-wrap:hover,.gb-lang-wrap:focus-within{background:#263449;border-color:#6366f1}
+.gb-lang-wrap>i{color:#818cf8;font-size:.8rem;pointer-events:none}
+.gb-lang-select{appearance:none;-webkit-appearance:none;background:transparent;border:0;color:#f1f5f9;font-size:.82rem;font-weight:700;padding-right:1.1rem;cursor:pointer;outline:none;line-height:1.3}
+.gb-lang-select option{background:#0f172a;color:#e2e8f0}
+.gb-lang-caret{position:absolute;right:.62rem;color:#94a3b8;font-size:.62rem;pointer-events:none}
+.gb-right{display:flex;align-items:center;gap:.55rem;margin-left:auto}
+.gb-title{display:inline-flex;align-items:center;gap:.4rem;font-size:.8rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#94a3b8}
 .gb-title i{color:#818cf8}
 .gb-controls{display:flex;align-items:center;gap:.35rem}
 .gb-nav{display:none;width:28px;height:28px;border-radius:50%;background:#1e293b;border:1px solid #334155;color:#cbd5e1;align-items:center;justify-content:center;font-size:.7rem;cursor:pointer;transition:.2s}
@@ -232,13 +239,27 @@ a.avatar img{border-radius:100%;width:50px;height:50px;object-fit:cover;border:2
 
 <main class="container mx-auto px-4">
   <div id="nr-bar"></div>
-  <section id="genre-bar" aria-label="Genres">
+  <section id="genre-bar" aria-label="Language and Genres">
     <div class="gb-head">
-      <span class="gb-title"><i class="fas fa-compass"></i>Genres</span>
-      <div class="gb-controls">
-        <button type="button" class="gb-nav" id="gb-prev" aria-label="Scroll genres left"><i class="fas fa-chevron-left"></i></button>
-        <button type="button" class="gb-nav" id="gb-next" aria-label="Scroll genres right"><i class="fas fa-chevron-right"></i></button>
-        <button type="button" class="gb-toggle" id="gb-toggle" aria-expanded="false"><span>More</span><i class="fas fa-chevron-down"></i></button>
+      <label class="gb-lang-wrap" for="home-lang" title="Select home language">
+        <i class="fas fa-globe" aria-hidden="true"></i>
+        <select id="home-lang" class="gb-lang-select" aria-label="Language">
+          <option value="tamil">Tamil</option>
+          <option value="malayalam">Malayalam</option>
+          <option value="english">English</option>
+          <option value="hindi">Hindi</option>
+          <option value="telugu">Telugu</option>
+          <option value="kannada">Kannada</option>
+        </select>
+        <i class="fas fa-chevron-down gb-lang-caret" aria-hidden="true"></i>
+      </label>
+      <div class="gb-right">
+        <span class="gb-title"><i class="fas fa-compass" aria-hidden="true"></i>Genres</span>
+        <div class="gb-controls">
+          <button type="button" class="gb-nav" id="gb-prev" aria-label="Scroll genres left"><i class="fas fa-chevron-left"></i></button>
+          <button type="button" class="gb-nav" id="gb-next" aria-label="Scroll genres right"><i class="fas fa-chevron-right"></i></button>
+          <button type="button" class="gb-toggle" id="gb-toggle" aria-expanded="false"><span>More</span><i class="fas fa-chevron-down"></i></button>
+        </div>
       </div>
     </div>
     <div id="genre-tags"></div>
@@ -579,32 +600,92 @@ async function fetchSongDetails(id){
   return null;
 }
 
-/* ---------- genres ---------- */
-const HOME_GENRES=[
-  {label:'All',query:'tamil',icon:'fa-fire'},
-  'Best of 90s - Tamil','Hariharan - Tamil','Best of 2000s - Malayalam','Tamil 2000s',
-  'Kalabhavan Mani','Thalapathy Vijay - Tamil','Anirudh - Tamil','Sid Sriram - Tamil',
-  'Yuvan Shankar Raja - Tamil','S.A. Rajkumar - Tamil','Vivek - Tamil','Deva Songs',
-  'A. R. Rahman - Tamil','Shyam Dharman - Malayalam','Unaroo','Vineeth Sreenivasan',
-  'Ouseppachan','Gireesh Puthenchery','M. Jayachandran','Vidyasagar - Malayalam',
-  'Ivan Torrent - Music'
-];
+/* ---------- home languages & genres ---------- */
+const HOME_LANGS=['tamil','malayalam','english','hindi','telugu','kannada'];
+const HOME_LANG_KEY='mm4u_home_lang';
+const HOME_LANG_GENRES={
+  tamil:[
+    {label:'All',query:'tamil',icon:'fa-fire'},
+    'Best of 90s - Tamil','Hariharan - Tamil','Tamil 2000s','Thalapathy Vijay - Tamil',
+    'Anirudh - Tamil','Sid Sriram - Tamil','Yuvan Shankar Raja - Tamil','S.A. Rajkumar - Tamil',
+    'Vivek - Tamil','Deva Songs','A. R. Rahman - Tamil','Vidyasagar - Tamil',
+    'Ilaiyaraaja - Tamil','Tamil Love Songs','Tamil Kuthu'
+  ],
+  malayalam:[
+    {label:'All',query:'malayalam',icon:'fa-fire'},
+    'Best of 2000s - Malayalam','Kalabhavan Mani','Shyam Dharman - Malayalam','Unaroo',
+    'Vineeth Sreenivasan','Ouseppachan','Gireesh Puthenchery','M. Jayachandran',
+    'Vidyasagar - Malayalam','K. J. Yesudas - Malayalam','K. S. Chithra - Malayalam',
+    'Sushin Shyam - Malayalam','Malayalam Melody','Malayalam Hits'
+  ],
+  english:[
+    {label:'All',query:'english',icon:'fa-fire'},
+    'Pop Hits','Rock Classics','Hip Hop','EDM Dance','Lo-Fi Chill','Acoustic English',
+    '90s English','2000s English','R&B Soul','Indie English','Workout English','Ivan Torrent - Music'
+  ],
+  hindi:[
+    {label:'All',query:'hindi',icon:'fa-fire'},
+    'Bollywood 90s','Bollywood 2000s','Arijit Singh','A. R. Rahman - Hindi',
+    'Shreya Ghoshal - Hindi','Pritam','Sonu Nigam','KK - Hindi','Atif Aslam',
+    'Hindi Melody','Hindi Party Hits','Punjabi Hits'
+  ],
+  telugu:[
+    {label:'All',query:'telugu',icon:'fa-fire'},
+    'Telugu 90s','Telugu 2000s','Devi Sri Prasad','Thaman S','Sid Sriram - Telugu',
+    'Anirudh - Telugu','S. P. Balasubrahmanyam - Telugu','Keeravani',
+    'Telugu Melody','Telugu Mass Hits'
+  ],
+  kannada:[
+    {label:'All',query:'kannada',icon:'fa-fire'},
+    'Kannada 90s','Kannada 2000s','Arjun Janya','Vijay Prakash','Sonu Nigam - Kannada',
+    'Sanjith Hegde','Raghu Dixit','Charan Raj','Kannada Melody','Kannada Hits'
+  ]
+};
+let homeLang=(()=>{
+  try{
+    const saved=String(localStorage.getItem(HOME_LANG_KEY)||'').toLowerCase();
+    return HOME_LANGS.includes(saved)?saved:'tamil';
+  }catch(e){ return 'tamil'; }
+})();
+const homeLangSel=$('home-lang');
 const genreWrap=$('genre-tags'), genreBar=$('genre-bar');
-HOME_GENRES.forEach(item=>{
-  const label=typeof item==='string'?item:item.label;
-  const query=typeof item==='string'?item:item.query;
-  const b=document.createElement('button');
-  b.type='button'; b.className='g-chip'; b.dataset.query=query;
-  if(typeof item==='object'&&item.icon){
-    const ic=document.createElement('i'); ic.className='fas '+item.icon; b.appendChild(ic);
+function renderHomeGenres(lang){
+  const list=HOME_LANG_GENRES[lang]||HOME_LANG_GENRES.tamil;
+  genreWrap.innerHTML='';
+  genreWrap.scrollLeft=0;
+  list.forEach(item=>{
+    const label=typeof item==='string'?item:item.label;
+    const query=typeof item==='string'?item:item.query;
+    const b=document.createElement('button');
+    b.type='button'; b.className='g-chip'; b.dataset.query=query;
+    if(typeof item==='object'&&item.icon){
+      const ic=document.createElement('i'); ic.className='fas '+item.icon; b.appendChild(ic);
+    }
+    const sp=document.createElement('span'); sp.textContent=label; b.appendChild(sp);
+    b.onclick=()=>{
+      $('saavn-search-box').value=query===homeLang?'':query;
+      doSaavnSearch(query,true);
+    };
+    genreWrap.appendChild(b);
+  });
+}
+function setHomeLang(lang,loadSongs){
+  const safe=String(lang||'').toLowerCase();
+  if(!HOME_LANGS.includes(safe)) return;
+  homeLang=safe;
+  if(homeLangSel) homeLangSel.value=safe;
+  try{ localStorage.setItem(HOME_LANG_KEY,safe); }catch(e){}
+  renderHomeGenres(safe);
+  if(loadSongs){
+    $('saavn-search-box').value='';
+    doSaavnSearch(safe,true);
   }
-  const sp=document.createElement('span'); sp.textContent=label; b.appendChild(sp);
-  b.onclick=()=>{
-    $('saavn-search-box').value=query==='tamil'?'':query;
-    doSaavnSearch(query,true);
-  };
-  genreWrap.appendChild(b);
-});
+}
+if(homeLangSel){
+  homeLangSel.value=homeLang;
+  homeLangSel.addEventListener('change',()=>setHomeLang(homeLangSel.value,true));
+}
+renderHomeGenres(homeLang);
 function markGenre(q){
   const target=String(q||'').trim().toLowerCase();
   let activeEl=null;
@@ -856,6 +937,17 @@ const lyClean=s=>String(s||'')
   .replace(/[“”"'`]+/g,' ')
   .replace(/\s+/g,' ')
   .trim();
+// Keep version qualifiers (Remix, Slowed, Acoustic, Unplugged, Live, Reprise...) while removing movie/source labels
+const lyCleanKeepVer=s=>String(s||'')
+  .replace(/\s*[\(\[]\s*(from|feat\.?|ft\.?|original\s+motion|ost|soundtrack|tamil|malayalam|hindi|telugu|kannada|english)\b[^\)\]]*[\)\]]/gi,'')
+  .replace(/[“”"'`]+/g,' ')
+  .replace(/\s+/g,' ')
+  .trim();
+const LY_VER_RE=/\b(remix|slowed|reverb|lofi|lo-fi|acoustic|unplugged|live|reprise|extended|instrumental|karaoke|sped|nightcore|mashup)\b/gi;
+const lyVersions=s=>{
+  const m=String(s||'').toLowerCase().match(LY_VER_RE)||[];
+  return [...new Set(m.map(v=>v==='lo-fi'?'lofi':v))];
+};
 // Preserve Unicode combining marks (\p{M}) so Tamil/Malayalam/Hindi vowel signs stay intact
 const lyNorm=s=>String(s||'').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu,' ').trim();
 
@@ -888,35 +980,57 @@ function packLrclib(d){
   if(!d||d.instrumental) return null;
   const synced=d.syncedLyrics?parseLRC(d.syncedLyrics):[];
   if(synced.length>2) return {src:'LRCLIB',synced};
-  const plain=String(d.plainLyrics||'').replace(/\r\n?/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+  const plain=String(d.plainLyrics||'')
+    .replace(/\r\n?/g,'\n')
+    .replace(/^\s*(?:\[\d+:\d{1,2}(?:[.:]\d{1,3})?\]\s*)+/gm,'')
+    .replace(/\n{3,}/g,'\n\n')
+    .trim();
   return plain.length>20?{src:'LRCLIB',plain}:null;
 }
-function pickBest(arr,title,dur,artists){
-  if(!Array.isArray(arr)||!arr.length) return null;
-  const nt=lyNorm(title); if(!nt) return null;
+function scoreLyric(x,baseTitle,dur,artists,verTitle){
+  if(!x||x.instrumental||(!x.syncedLyrics&&!x.plainLyrics)||!x.trackName) return -999;
+  const ntBase=lyNorm(baseTitle), ntVer=lyNorm(verTitle||baseTitle);
+  if(!ntBase&&!ntVer) return -999;
+  const xt=lyNorm(x.trackName); if(!xt) return -999;
+  const exactVer=!!ntVer&&xt===ntVer;
+  const exactBase=!!ntBase&&xt===ntBase;
+  const matchesBase=ntBase&&(xt.includes(ntBase)||ntBase.includes(xt));
+  const matchesVer=ntVer&&(xt.includes(ntVer)||ntVer.includes(xt));
+  if(!exactVer&&!exactBase&&!matchesBase&&!matchesVer) return -999;
   const na=(Array.isArray(artists)?artists:[]).map(lyNorm).filter(Boolean);
-  const scored=[];
-  for(const x of arr){
-    if(!x||x.instrumental||(!x.syncedLyrics&&!x.plainLyrics)||!x.trackName) continue;
-    const xt=lyNorm(x.trackName); if(!xt) continue;
-    const exact=xt===nt;
-    if(!exact&&!xt.includes(nt)&&!nt.includes(xt)) continue;
-    const xa=lyNorm(x.artistName||'');
-    const artistMatch=na.length>0&&xa&&na.some(a=>xa.includes(a)||a.includes(xa));
-    const durDiff=(dur&&x.duration)?Math.abs(x.duration-dur):999;
-    // Skip clearly mismatched short-title songs unless artist or duration matches closely
-    if(!exact&&!artistMatch&&durDiff>15) continue;
-    let score=0;
-    if(exact) score+=40; else score+=15;
-    if(artistMatch) score+=35;
-    if(x.syncedLyrics) score+=25;
-    if(durDiff<=10) score+=20;
-    else if(durDiff<=25) score+=8;
-    else if(durDiff<999) score-=Math.min(25,durDiff/4);
-    scored.push({x,score});
+  const xa=lyNorm(x.artistName||'');
+  const artistHits=na.length&&xa?na.filter(a=>xa.includes(a)||a.includes(xa)).length:0;
+  const artistMatch=artistHits>0;
+  const durDiff=(dur&&x.duration)?Math.abs(x.duration-dur):999;
+  const wantVer=lyVersions(verTitle||baseTitle);
+  const gotVer=lyVersions(x.trackName);
+  const verMatch=wantVer.every(v=>gotVer.includes(v))&&gotVer.every(v=>wantVer.includes(v));
+  const verConflict=wantVer.length!==gotVer.length||!verMatch;
+  // Skip clearly mismatched short-title songs unless artist or duration matches closely
+  if(!exactVer&&!exactBase&&!artistMatch&&durDiff>15) return -999;
+  let score=0;
+  if(exactVer) score+=50;
+  else if(exactBase) score+=35;
+  else score+=12;
+  if(wantVer.length){
+    const hit=wantVer.filter(v=>gotVer.includes(v)).length;
+    score+=hit===wantVer.length?30:-30;
+  }else if(gotVer.length){
+    score-=25;
   }
-  scored.sort((a,b)=>b.score-a.score);
-  return scored.length&&scored[0].score>=25?scored[0].x:null;
+  if(artistMatch) score+=30+Math.min(15,(artistHits-1)*5);
+  if(x.syncedLyrics) score+=25;
+  if(durDiff<=5) score+=25;
+  else if(durDiff<=12) score+=18;
+  else if(durDiff<=25) score+=6;
+  else if(durDiff<999) score-=Math.min(35,durDiff/2.5);
+  return {score,verConflict,artistMatch,durDiff,hasSynced:!!x.syncedLyrics};
+}
+function isStrongSynced(meta,dur,artists){
+  if(!meta||!meta.hasSynced||meta.verConflict) return false;
+  if(artists.length&&!meta.artistMatch) return false;
+  if(dur&&meta.durDiff>15) return false;
+  return true;
 }
 function ovhText(d){
   let t=String(d&&d.lyrics||'').replace(/\r\n?/g,'\n').trim();
@@ -925,43 +1039,75 @@ function ovhText(d){
 }
 async function findLyrics(t){
   const rawTitle=String(t.name||'').trim();
-  const title=lyClean(rawTitle)||rawTitle;
+  const verTitle=lyCleanKeepVer(rawTitle)||rawTitle;
+  const baseTitle=lyClean(rawTitle)||verTitle;
+  const hasDistinctVer=lyNorm(verTitle)!==lyNorm(baseTitle);
+  const titleList=hasDistinctVer?[verTitle,baseTitle]:[baseTitle];
   const dur=Math.round(t.duration)||0, errs=[];
-  const artists=[...new Set((t.primaryArtists||'').split(',').map(lyClean).filter(Boolean))].slice(0,3);
+  const fullArtist=String(t.primaryArtists||'').replace(/\s+/g,' ').trim();
+  const artists=[...new Set(fullArtist.split(',').map(lyClean).filter(Boolean))].slice(0,4);
+  const getArtists=[...new Set([fullArtist,...artists].filter(Boolean))].slice(0,4);
   const tryit=async fn=>{ try{ return await fn(); }catch(e){ errs.push(e.name==='AbortError'?'Request timed out':e.message); return null; } };
-  let fallback=null;
-  const keep=p=>{ if(!p) return null; if(p.synced) return p; if(!fallback) fallback=p; return null; };
 
-  // 1. LRCLIB exact lookup (return immediately if synced; remember plain while searching for synced)
-  for(const a of artists){
-    const s=keep(packLrclib(await tryit(()=>getJson(`${LRCLIB}/get?artist_name=${enc(a)}&track_name=${enc(title)}`,8000))));
-    if(s) return {res:s,errs};
+  let bestPack=null, bestScore=-999, bestId=null;
+  const consider=cand=>{
+    if(!cand) return false;
+    const key=cand.id||`${cand.trackName}|${cand.artistName}|${cand.duration}`;
+    if(key===bestId) return false;
+    const meta=scoreLyric(cand,baseTitle,dur,artists,verTitle);
+    if(meta===-999||meta.score<25) return false;
+    if(meta.score>bestScore){
+      const p=packLrclib(cand);
+      if(p){ bestPack=p; bestScore=meta.score; bestId=key; }
+    }
+    return bestId===key&&isStrongSynced(meta,dur,artists);
+  };
+
+  // 1. LRCLIB exact lookup (try full version title like "KALYANI (Remix)" before base title)
+  for(const tt of titleList){
+    for(const a of getArtists){
+      const d=await tryit(()=>getJson(`${LRCLIB}/get?artist_name=${enc(a)}&track_name=${enc(tt)}`,8000));
+      if(consider(d)) return {res:bestPack,errs};
+    }
   }
-  // 2. LRCLIB search (artist+title, combined query, then title-only for soundtracks)
-  const queries=[
-    artists[0]?`track_name=${enc(title)}&artist_name=${enc(artists[0])}`:'',
-    `q=${enc((title+' '+(artists[0]||'')).trim())}`,
-    artists[0]?`q=${enc(title)}`:''
-  ].filter(Boolean);
+  // 2. LRCLIB search (prioritize version title + artist, then secondary artist, then base title)
+  const queries=[];
+  for(const tt of titleList){
+    if(artists[0]) queries.push(`track_name=${enc(tt)}&artist_name=${enc(artists[0])}`);
+    if(artists[0]) queries.push(`q=${enc(tt+' '+artists[0])}`);
+    if(artists[1]) queries.push(`q=${enc(tt+' '+artists[1])}`);
+    queries.push(`q=${enc(tt)}`);
+  }
   for(const q of [...new Set(queries)]){
-    const best=pickBest(await tryit(()=>getJson(`${LRCLIB}/search?${q}`,8000)),title,dur,artists);
-    const s=keep(packLrclib(best));
-    if(s) return {res:s,errs};
+    const arr=await tryit(()=>getJson(`${LRCLIB}/search?${q}`,8000));
+    if(Array.isArray(arr)){
+      for(const item of arr){
+        if(consider(item)) return {res:bestPack,errs};
+      }
+    }
+    // If we already found a strong exact-version synced match after querying the version title, stop early
+    if(bestPack&&bestPack.synced&&bestScore>=100) return {res:bestPack,errs};
   }
-  if(fallback) return {res:fallback,errs};
+  if(bestPack) return {res:bestPack,errs};
 
-  // 3. lyrics.ovh direct, then its suggest search
-  for(const a of artists){
-    const x=ovhText(await tryit(()=>getJson(`${OVH}/v1/${enc(a)}/${enc(title)}`,10000)));
-    if(x) return {res:{src:'lyrics.ovh',plain:x},errs};
+  // 3. lyrics.ovh direct, then its suggest search (version title first)
+  for(const tt of titleList){
+    for(const a of artists.slice(0,3)){
+      const x=ovhText(await tryit(()=>getJson(`${OVH}/v1/${enc(a)}/${enc(tt)}`,10000)));
+      if(x) return {res:{src:'lyrics.ovh',plain:x},errs};
+    }
   }
-  const s=await tryit(()=>getJson(`${OVH}/suggest/${enc((title+' '+(artists[0]||'')).trim())}`,8000));
-  const nt=lyNorm(title);
-  const hits=nt?(Array.isArray(s&&s.data)?s.data:[]).filter(h=>{
+  const s=await tryit(()=>getJson(`${OVH}/suggest/${enc((verTitle+' '+(artists[0]||'')).trim())}`,8000));
+  const ntVer=lyNorm(verTitle), ntBase=lyNorm(baseTitle), wantVer=lyVersions(verTitle);
+  const hits=(Array.isArray(s&&s.data)?s.data:[]).filter(h=>{
     if(!h||!h.artist||!h.title) return false;
     const ht=lyNorm(h.title);
-    return ht&&(ht===nt||ht.includes(nt)||nt.includes(ht));
-  }):[];
+    return ht&&(ht===ntVer||ht===ntBase||ht.includes(ntVer)||(ntBase&&(ht.includes(ntBase)||ntBase.includes(ht))));
+  }).sort((a,b)=>{
+    const av=wantVer.length?lyVersions(a.title).filter(v=>wantVer.includes(v)).length:(lyVersions(a.title).length?-1:1);
+    const bv=wantVer.length?lyVersions(b.title).filter(v=>wantVer.includes(v)).length:(lyVersions(b.title).length?-1:1);
+    return bv-av;
+  });
   for(const h of hits.slice(0,3)){
     const x=ovhText(await tryit(()=>getJson(`${OVH}/v1/${enc(h.artist.name)}/${enc(h.title)}`,10000)));
     if(x) return {res:{src:'lyrics.ovh',plain:x},errs};
@@ -1528,7 +1674,7 @@ document.addEventListener('keydown',e=>{
 
 $('dr-home').onclick=()=>{
   closeDrawer(); closeFull(); closePanel(); closeTV(); closeSpotifyPanel(); $('saavn-search-box').value='';
-  doSaavnSearch('tamil',true); window.scrollTo({top:0,behavior:'smooth'});
+  doSaavnSearch(homeLang,true); window.scrollTo({top:0,behavior:'smooth'});
 };
 
 function showLiked(){
@@ -1644,7 +1790,7 @@ if(clearBtn) clearBtn.onclick=async e=>{
   if(viewLiked) showLiked();
 };
 
-window.addEventListener('load',()=>doSaavnSearch('tamil',true));
+window.addEventListener('load',()=>doSaavnSearch(homeLang,true));
 
 /* ---------- SPOTIFY (login + in-page playback with the Web Playback SDK, Premium) ---------- */
 // PKCE only. Never put the Client Secret in this file.
