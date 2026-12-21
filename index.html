@@ -90,13 +90,18 @@ body{background:#0f172a;color:#e2e8f0;font-family:system-ui,-apple-system,sans-s
 .row img{width:44px;height:44px;border-radius:.4rem;object-fit:cover}
 .sect{font-weight:600;margin:1.2rem 0 .4rem}
 /* lyrics */
-#lyrics-box{position:relative;height:min(52vh,380px);overflow-y:auto;scroll-behavior:smooth;text-align:center;padding:12px 6px;scrollbar-width:none;
-  -webkit-mask-image:linear-gradient(transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(transparent,#000 6%,#000 94%,transparent)}
+#lyrics-box{position:relative;height:min(52vh,380px);overflow-y:auto;text-align:center;padding:min(16vh,96px) 14px;scrollbar-width:none;
+  -webkit-mask-image:linear-gradient(transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(transparent,#000 10%,#000 90%,transparent)}
 #lyrics-box::-webkit-scrollbar{display:none}
-.ly{font-size:1.15rem;font-weight:600;line-height:1.5;padding:.1rem 0;color:#f1f5f9}
-.ly.plain{font-size:1rem;font-weight:500;color:#cbd5e1}
-.ly.dim{opacity:.45;transition:opacity .25s,transform .25s}
-.ly.now{opacity:1;color:#fff;transform:scale(1.05)}
+.ly{font-size:1.1rem;font-weight:600;line-height:1.5;padding:.2rem 4px;color:#f1f5f9;word-break:break-word;transition:opacity .25s,transform .25s,color .25s}
+.ly.gap{height:.7rem;padding:0}
+.ly[data-t]{cursor:pointer}
+.ly.plain{font-size:.98rem;font-weight:500;color:#cbd5e1}
+.ly.dim{opacity:.42}
+.ly.now{opacity:1;color:#fff;transform:scale(1.04)}
+.ly-src{margin-top:1.1rem;font-size:.72rem;color:#64748b;font-weight:500}
+.ly-retry{margin-top:.85rem;background:#334155;color:#fff;border:1px solid #475569;padding:.45rem 1rem;border-radius:999px;font-size:.82rem;font-weight:600;cursor:pointer}
+.ly-retry:hover{background:var(--primary);border-color:#6366f1}
 a.avatar{position:fixed;bottom:100px;right:-100px;animation:slide .5s 4.5s forwards;display:block;z-index:4}
 a.avatar img{border-radius:100%;width:50px;height:50px;object-fit:cover;border:2px solid red}
 @keyframes slide{from{right:-100px;transform:rotate(360deg);opacity:0}to{right:30px;transform:rotate(0);opacity:1}}
@@ -794,10 +799,11 @@ if(typeof navigator!=='undefined'&&'mediaSession' in navigator){
 /* ---------- MINI / FULL PLAYER ---------- */
 function openFull(){
   if(currentTrackIndex<0&&!spCur) return;             // full player is for site songs; Spotify has its own panel
-  $('full-player').classList.add('open'); syncScroll();
-  if(spCur){ $('album-name').textContent=''; $('album-list').textContent='Album list is not available for Spotify songs.'; $('sugg-list').textContent='Suggestions are not available for Spotify songs.'; ensureLyrics(); return; }
+  $('full-player').classList.add('open'); syncScroll(); lyHold=0;
+  if(spCur){ $('album-name').textContent=''; $('album-list').textContent='Album list is not available for Spotify songs.'; $('sugg-list').textContent='Suggestions are not available for Spotify songs.'; ensureLyrics(); requestAnimationFrame(()=>syncLyrics(currentPosSec(),true)); return; }
   loadExtras(currentPlaylist[currentTrackIndex]);
   ensureLyrics();
+  requestAnimationFrame(()=>syncLyrics(currentPosSec(),true));
 }
 /* CLOSE */
 function closeFull(){ $('full-player').classList.remove('open'); syncScroll(); }
@@ -844,38 +850,73 @@ async function loadExtras(track){
 const LRCLIB='https://lrclib.net/api', OVH='https://api.lyrics.ovh', enc=encodeURIComponent;
 let lyTimes=null,lyCum=null,lyTotal=0,lyEls=[],lyActive=-1,lyToken=0,lyHold=0,lyCache={},lyTab=false;
 const lyBox=$('lyrics-box');
-const lyClean=s=>String(s||'').replace(/\s*[\(\[].*?[\)\]]/g,'').replace(/\s*[-–]\s*(from|feat|ft|remix|reprise|original)\b.*$/i,'').trim();
-const lyNorm=s=>String(s||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const lyClean=s=>String(s||'')
+  .replace(/\s*[\(\[].*?[\)\]]/g,'')
+  .replace(/\s*[-–|]\s*(from|feat\.?|ft\.?|remix|reprise|original|version|tamil|malayalam|hindi|telugu|kannada|english)\b.*$/i,'')
+  .replace(/[“”"'`]+/g,' ')
+  .replace(/\s+/g,' ')
+  .trim();
+// Preserve Unicode combining marks (\p{M}) so Tamil/Malayalam/Hindi vowel signs stay intact
+const lyNorm=s=>String(s||'').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu,' ').trim();
 
 async function getJson(url,ms){
   const c=new AbortController(), to=setTimeout(()=>c.abort(),ms);
-  try{ const r=await fetch(url,{signal:c.signal}); if(!r.ok) throw new Error('HTTP '+r.status); return await r.json(); }
-  finally{ clearTimeout(to); }
+  try{
+    const r=await fetch(url,{signal:c.signal});
+    if(r.status===404) return null;                 // clean miss, not a network failure
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    return await r.json();
+  }finally{ clearTimeout(to); }
 }
 function parseLRC(s){
-  const out=[];
+  const out=[]; let offset=0;
   String(s||'').split(/\r?\n/).forEach(line=>{
-    const tags=[...line.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)]; if(!tags.length) return;
+    const om=line.match(/^\[offset:\s*([+-]?\d+)\s*\]$/i);
+    if(om){ offset=(parseInt(om[1],10)||0)/1000; return; }
+    const tags=[...line.matchAll(/\[(\d+):(\d{1,2})(?:[.:](\d{1,3}))?\]/g)];
+    if(!tags.length) return;
     const text=line.replace(/\[[^\]]*\]/g,'').trim();
-    tags.forEach(m=>out.push({t:(+m[1])*60+(+m[2]),text}));
+    tags.forEach(m=>{
+      const frac=m[3]?parseInt(m[3].padEnd(3,'0'),10)/1000:0;
+      out.push({t:Math.max(0,(+m[1])*60+(+m[2])+frac+offset),text});
+    });
   });
-  return out.sort((a,b)=>a.t-b.t);
+  out.sort((a,b)=>a.t-b.t);
+  return out.filter((l,i)=>l.text||i===0||out[i-1].text);
 }
 function packLrclib(d){
   if(!d||d.instrumental) return null;
   const synced=d.syncedLyrics?parseLRC(d.syncedLyrics):[];
   if(synced.length>2) return {src:'LRCLIB',synced};
-  const plain=String(d.plainLyrics||'').replace(/\r\n?/g,'\n').trim();
+  const plain=String(d.plainLyrics||'').replace(/\r\n?/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
   return plain.length>20?{src:'LRCLIB',plain}:null;
 }
-function pickBest(arr,title,dur){
-  if(!Array.isArray(arr)) return null;
-  const nt=lyNorm(title);
-  const ok=arr.filter(x=>!x.instrumental&&(x.syncedLyrics||x.plainLyrics)&&x.trackName&&
-    (lyNorm(x.trackName).includes(nt)||nt.includes(lyNorm(x.trackName))));
-  const close=ok.filter(x=>!dur||!x.duration||Math.abs(x.duration-dur)<=10);   // same version of the song
-  return (close.length?close:ok).map(x=>({x,s:(x.syncedLyrics?0:100)+Math.abs((x.duration||0)-(dur||0))}))
-    .sort((a,b)=>a.s-b.s)[0]?.x||null;
+function pickBest(arr,title,dur,artists){
+  if(!Array.isArray(arr)||!arr.length) return null;
+  const nt=lyNorm(title); if(!nt) return null;
+  const na=(Array.isArray(artists)?artists:[]).map(lyNorm).filter(Boolean);
+  const scored=[];
+  for(const x of arr){
+    if(!x||x.instrumental||(!x.syncedLyrics&&!x.plainLyrics)||!x.trackName) continue;
+    const xt=lyNorm(x.trackName); if(!xt) continue;
+    const exact=xt===nt;
+    if(!exact&&!xt.includes(nt)&&!nt.includes(xt)) continue;
+    const xa=lyNorm(x.artistName||'');
+    const artistMatch=na.length>0&&xa&&na.some(a=>xa.includes(a)||a.includes(xa));
+    const durDiff=(dur&&x.duration)?Math.abs(x.duration-dur):999;
+    // Skip clearly mismatched short-title songs unless artist or duration matches closely
+    if(!exact&&!artistMatch&&durDiff>15) continue;
+    let score=0;
+    if(exact) score+=40; else score+=15;
+    if(artistMatch) score+=35;
+    if(x.syncedLyrics) score+=25;
+    if(durDiff<=10) score+=20;
+    else if(durDiff<=25) score+=8;
+    else if(durDiff<999) score-=Math.min(25,durDiff/4);
+    scored.push({x,score});
+  }
+  scored.sort((a,b)=>b.score-a.score);
+  return scored.length&&scored[0].score>=25?scored[0].x:null;
 }
 function ovhText(d){
   let t=String(d&&d.lyrics||'').replace(/\r\n?/g,'\n').trim();
@@ -883,29 +924,46 @@ function ovhText(d){
   return t.length>20?t:'';
 }
 async function findLyrics(t){
-  const title=lyClean(t.name)||t.name, dur=Math.round(t.duration)||0, errs=[];
+  const rawTitle=String(t.name||'').trim();
+  const title=lyClean(rawTitle)||rawTitle;
+  const dur=Math.round(t.duration)||0, errs=[];
   const artists=[...new Set((t.primaryArtists||'').split(',').map(lyClean).filter(Boolean))].slice(0,3);
-  const tryit=async fn=>{ try{ return await fn(); }catch(e){ errs.push(e.name==='AbortError'?'timeout':e.message); return null; } };
-  // 1. LRCLIB exact lookup
+  const tryit=async fn=>{ try{ return await fn(); }catch(e){ errs.push(e.name==='AbortError'?'Request timed out':e.message); return null; } };
+  let fallback=null;
+  const keep=p=>{ if(!p) return null; if(p.synced) return p; if(!fallback) fallback=p; return null; };
+
+  // 1. LRCLIB exact lookup (return immediately if synced; remember plain while searching for synced)
   for(const a of artists){
-    const p=packLrclib(await tryit(()=>getJson(`${LRCLIB}/get?artist_name=${enc(a)}&track_name=${enc(title)}`,8000)));
-    if(p) return {res:p,errs};
+    const s=keep(packLrclib(await tryit(()=>getJson(`${LRCLIB}/get?artist_name=${enc(a)}&track_name=${enc(title)}`,8000))));
+    if(s) return {res:s,errs};
   }
-  // 2. LRCLIB search (best duration match)
-  for(const q of [`track_name=${enc(title)}&artist_name=${enc(artists[0]||'')}`,`q=${enc((title+' '+(artists[0]||'')).trim())}`]){
-    const best=pickBest(await tryit(()=>getJson(`${LRCLIB}/search?${q}`,8000)),title,dur);
-    const p=packLrclib(best); if(p) return {res:p,errs};
+  // 2. LRCLIB search (artist+title, combined query, then title-only for soundtracks)
+  const queries=[
+    artists[0]?`track_name=${enc(title)}&artist_name=${enc(artists[0])}`:'',
+    `q=${enc((title+' '+(artists[0]||'')).trim())}`,
+    artists[0]?`q=${enc(title)}`:''
+  ].filter(Boolean);
+  for(const q of [...new Set(queries)]){
+    const best=pickBest(await tryit(()=>getJson(`${LRCLIB}/search?${q}`,8000)),title,dur,artists);
+    const s=keep(packLrclib(best));
+    if(s) return {res:s,errs};
   }
+  if(fallback) return {res:fallback,errs};
+
   // 3. lyrics.ovh direct, then its suggest search
   for(const a of artists){
-    const x=ovhText(await tryit(()=>getJson(`${OVH}/v1/${enc(a)}/${enc(title)}`,12000)));
+    const x=ovhText(await tryit(()=>getJson(`${OVH}/v1/${enc(a)}/${enc(title)}`,10000)));
     if(x) return {res:{src:'lyrics.ovh',plain:x},errs};
   }
   const s=await tryit(()=>getJson(`${OVH}/suggest/${enc((title+' '+(artists[0]||'')).trim())}`,8000));
   const nt=lyNorm(title);
-  const hits=(Array.isArray(s&&s.data)?s.data:[]).filter(h=>h&&h.artist&&h.title&&(lyNorm(h.title).includes(nt)||nt.includes(lyNorm(h.title))));
+  const hits=nt?(Array.isArray(s&&s.data)?s.data:[]).filter(h=>{
+    if(!h||!h.artist||!h.title) return false;
+    const ht=lyNorm(h.title);
+    return ht&&(ht===nt||ht.includes(nt)||nt.includes(ht));
+  }):[];
   for(const h of hits.slice(0,3)){
-    const x=ovhText(await tryit(()=>getJson(`${OVH}/v1/${enc(h.artist.name)}/${enc(h.title)}`,12000)));
+    const x=ovhText(await tryit(()=>getJson(`${OVH}/v1/${enc(h.artist.name)}/${enc(h.title)}`,10000)));
     if(x) return {res:{src:'lyrics.ovh',plain:x},errs};
   }
   return {res:null,errs};
@@ -913,28 +971,39 @@ async function findLyrics(t){
 function renderLyrics(r,errs){
   lyBox.scrollTop=0; lyEls=[]; lyActive=-1; lyTimes=null; lyCum=null; lyTotal=0;
   if(!r){
-    lyBox.innerHTML='<div class="ly plain">Lyrics not found'+(errs&&errs.length?'<br><small>'+esc([...new Set(errs)].join(', '))+'</small>':'')+'</div>';
+    const note=errs&&errs.length?'<br><small>'+esc([...new Set(errs)].join(', '))+'</small>':'';
+    lyBox.innerHTML='<div class="ly plain">Lyrics not found for this song'+note+'</div><button type="button" class="ly-retry" id="ly-retry">Retry</button>';
+    const rb=$('ly-retry');
+    if(rb) rb.onclick=()=>{ const cur=currentSong(); if(cur){ delete lyCache[cur.id]; lyBox.dataset.id=''; loadLyrics(cur); } };
     return;
   }
-  let lines;
-  if(r.synced){ lyTimes=r.synced.map(l=>l.t); lines=r.synced.map(l=>l.text||'♪'); }
-  else{                                              // plain: spread lines over the song duration (blank lines weigh less)
-    lines=r.plain.split('\n'); let c=0;
-    lyCum=lines.map(l=>{ const st=c; c+=l.trim()?1:0.3; return st; }); lyTotal=c;
+  let html='';
+  if(r.synced){
+    lyTimes=r.synced.map(l=>l.t);
+    html=r.synced.map((l,idx)=>`<div class="ly dim" data-t="${esc(l.t.toFixed(2))}" data-i="${idx}">${esc(l.text||'♪')}</div>`).join('');
+  }else{                                              // plain: spread non-empty lines over the song duration (blank lines weigh less)
+    const lines=r.plain.split('\n'); const cum=[]; let c=0;
+    for(const l of lines){ if(l.trim()){ cum.push(c); c+=1; } else c+=0.35; }
+    lyCum=cum; lyTotal=Math.max(1,c);
+    html=lines.map(l=>l.trim()?`<div class="ly dim plain">${esc(l)}</div>`:'<div class="ly gap" aria-hidden="true"></div>').join('');
   }
-  lyBox.innerHTML=lines.map(l=>`<div class="ly dim">${esc(l)||'&nbsp;'}</div>`).join('');
-  lyEls=[...lyBox.children];
-  syncLyrics(currentPosSec(),true);
+  lyBox.innerHTML=html+`<div class="ly-src">${r.synced?'Synced lyrics':'Lyrics'} • ${esc(r.src)}</div>`;
+  lyEls=[...lyBox.querySelectorAll('.ly:not(.gap)')];
+  requestAnimationFrame(()=>syncLyrics(currentPosSec(),true));
 }
 async function loadLyrics(t){
   if(!t) return;
   const token=++lyToken;
-  lyBox.dataset.id=String(t.id); lyTimes=null; lyCum=null;
+  lyBox.dataset.id=String(t.id); lyTimes=null; lyCum=null; lyEls=[]; lyActive=-1;
   if(lyCache[t.id]!==undefined){ renderLyrics(lyCache[t.id]); return; }
   lyBox.innerHTML='<div class="ly plain">Loading lyrics...</div>';
   const {res,errs}=await findLyrics(t);
   if(token!==lyToken) return;                       // user changed song meanwhile
-  if(res) lyCache[t.id]=res; else lyBox.dataset.id='';   // failures aren't cached, so reopening retries
+  if(res){
+    const keys=Object.keys(lyCache);
+    if(keys.length>=50) delete lyCache[keys[0]];
+    lyCache[t.id]=res;
+  }else lyBox.dataset.id='';                        // failures aren't cached, so reopening retries
   renderLyrics(res,errs);
 }
 // load lyrics only while the Lyrics tab is showing and the song changed
@@ -946,24 +1015,40 @@ function lastLE(arr,v){ let lo=0,hi=arr.length-1,i=-1; while(lo<=hi){ const m=(l
 function syncLyrics(time,force){
   if(!lyTab||!lyEls.length) return;
   let i;
-  if(lyTimes) i=lastLE(lyTimes,time+0.25);           // synced: real timestamps
+  if(lyTimes) i=lastLE(lyTimes,time+0.2);            // synced: real timestamps
   else if(lyCum){                                    // plain: follows song duration, one line at a time
-    const d=(spCur&&spState)?spState.duration/1000:audio.duration; if(!d||!isFinite(d)) return;
+    const cur=currentSong();
+    const d=(spCur&&spState)?spState.duration/1000:((isFinite(audio.duration)&&audio.duration>0)?audio.duration:(cur&&cur.duration||0));
+    if(!d||!isFinite(d)) return;
     i=lastLE(lyCum,Math.min(1,Math.max(0,(time/d-0.05)/0.85))*lyTotal);
   }else return;
   if(i===lyActive&&!force) return;
   if(lyEls[lyActive]) lyEls[lyActive].classList.remove('now');
   lyActive=i;
-  if(i<0) return;
+  if(i<0){
+    if(force||Date.now()>=lyHold) lyBox.scrollTo({top:0,behavior:force?'auto':'smooth'});
+    return;
+  }
   const el=lyEls[i]; el.classList.add('now');
-  if(force||Date.now()>=lyHold) lyBox.scrollTo({top:el.offsetTop-lyBox.clientHeight/2+el.clientHeight/2});
+  if(force||Date.now()>=lyHold){
+    const top=Math.max(0,el.offsetTop-lyBox.clientHeight/2+el.clientHeight/2);
+    lyBox.scrollTo({top,behavior:force?'auto':'smooth'});
+  }
 }
+lyBox.addEventListener('click',e=>{
+  const line=e.target.closest('.ly[data-t]'); if(!line) return;
+  const sec=parseFloat(line.dataset.t); if(!Number.isFinite(sec)) return;
+  lyHold=0;
+  if(spCur&&spPlayer) spPlayer.seek(sec*1000);
+  else if(audio.getAttribute('src')) audio.currentTime=sec;
+  syncLyrics(sec,true);
+});
 ['wheel','touchmove'].forEach(ev=>lyBox.addEventListener(ev,()=>{ lyHold=Date.now()+3500; },{passive:true}));
 function showTab(tab){
   lyTab=tab==='lyrics';
   $('cover-wrap').style.display=lyTab?'none':'flex'; $('lyrics-wrap').style.display=lyTab?'block':'none';
   $('tab-cover').classList.toggle('on',!lyTab); $('tab-lyrics').classList.toggle('on',lyTab);
-  if(lyTab){ ensureLyrics(); lyHold=0; syncLyrics(currentPosSec(),true); }
+  if(lyTab){ ensureLyrics(); lyHold=0; requestAnimationFrame(()=>syncLyrics(currentPosSec(),true)); }
 }
 $('tab-cover').onclick=()=>showTab('cover'); $('tab-lyrics').onclick=()=>showTab('lyrics');
 
