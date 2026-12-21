@@ -12,6 +12,12 @@
 <meta name="description" content="MUKESH MUSIC 4U is an online ad free music player">
 <meta property="og:title" content="MUKESH MUSIC 4U - Dreamly Network">
 <meta property="og:description" content="MUKESH MUSIC 4U is an online ad free music player">
+<link rel="manifest" href="/manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MukeshMusic">
+<link rel="apple-touch-icon" href="/image/MukeshB.png">
 <link rel="shortcut icon" href="https://i.ibb.co/FbWXTx0t/Mukesh-Music4-U.jpg" type="image/x-icon">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
@@ -73,6 +79,20 @@ body{background:#0f172a;color:#e2e8f0;font-family:system-ui,-apple-system,sans-s
 #mini-progress div{height:100%;width:0;background:#fff}
 .cbtn{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#334155;color:#e2e8f0;transition:.2s;flex:none}
 .cbtn:hover,.cbtn.on{background:var(--primary)}
+/* offline banner & downloaded songs */
+#offline-bar{position:fixed;left:0;right:0;bottom:70px;z-index:54;display:none;align-items:center;justify-content:space-between;gap:.6rem;padding:.5rem 1rem;background:#92400e;border-top:1px solid #d97706;color:#fef3c7;font-size:.82rem;font-weight:600}
+#offline-bar.show{display:flex}
+#offline-bar .off-act{background:#fef3c7;color:#78350f;border:0;border-radius:999px;padding:.28rem .72rem;font-size:.75rem;font-weight:700;cursor:pointer;white-space:nowrap}
+#offline-bar .off-act:hover{background:#fde68a}
+#offline-head{display:none;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;margin-bottom:1rem;padding:.65rem .85rem;background:#1e293b;border:1px solid #334155;border-radius:.75rem}
+#offline-head.show{display:flex}
+.off-badge{position:absolute;top:.45rem;left:.45rem;z-index:2;background:rgba(21,128,61,.92);color:#fff;font-size:.62rem;font-weight:700;letter-spacing:.04em;padding:.15rem .45rem;border-radius:999px;display:inline-flex;align-items:center;gap:.25rem;pointer-events:none}
+.off-rm{position:absolute;top:.35rem;right:.35rem;z-index:3;width:28px;height:28px;border-radius:50%;border:0;background:rgba(15,23,42,.82);color:#fca5a5;display:flex;align-items:center;justify-content:center;font-size:.72rem;cursor:pointer;transition:.15s}
+.off-rm:hover{background:#dc2626;color:#fff}
+#ac-download.on i{color:#22c55e}
+.off-empty-box{grid-column:1/-1;text-align:center;padding:2.2rem 1rem;background:#1e293b;border:1px solid #334155;border-radius:.9rem}
+.off-empty-box i{font-size:2rem;color:#f59e0b;margin-bottom:.6rem}
+.off-empty-btns{display:flex;justify-content:center;gap:.55rem;flex-wrap:wrap;margin-top:1rem}
 /* full player */
 #full-player{position:fixed;inset:0;z-index:60;background:linear-gradient(var(--bg1,#1e1b4b),#0f172a 75%);transition:transform .35s,background .6s;transform:translateY(100%);overflow-y:auto;visibility:hidden}
 #full-player.open{transform:none;visibility:visible}
@@ -298,6 +318,13 @@ a.avatar img{border-radius:100%;width:50px;height:50px;object-fit:cover;border:2
 
 <main class="container mx-auto px-4">
   <div id="nr-bar"></div>
+  <section id="offline-head" aria-label="Offline Downloads">
+    <div>
+      <div class="font-semibold text-sm text-white"><i class="fas fa-download text-green-400 mr-2"></i>Offline Downloads</div>
+      <div class="text-xs text-gray-400" id="off-summary">0 songs saved for offline playback</div>
+    </div>
+    <button type="button" class="apl-btn" id="off-clear-all"><i class="fas fa-trash"></i>Clear All</button>
+  </section>
   <section id="apl-bar" aria-label="API Playlists">
     <div class="apl-langs" id="apl-langs"></div>
     <div class="apl-meta">
@@ -396,6 +423,12 @@ a.avatar img{border-radius:100%;width:50px;height:50px;object-fit:cover;border:2
     <div id="spotify-saved"></div>
   </div>
 </section>
+
+<!-- OFFLINE NOTICE BAR -->
+<div id="offline-bar" role="status" aria-live="polite">
+  <span><i class="fas fa-wifi-slash mr-1.5" style="margin-right:.4rem"></i>No internet connection — Offline Mode</span>
+  <button type="button" class="off-act" id="off-bar-btn">Offline Songs</button>
+</div>
 
 <!-- MINI PLAYER -->
 <div id="mini-player">
@@ -497,10 +530,12 @@ a.avatar img{border-radius:100%;width:50px;height:50px;object-fit:cover;border:2
   <button class="dr-item" id="dr-recent"><i class="fas fa-history"></i>Recently Played</button>
   <button class="dr-item" id="dr-new"><i class="fas fa-compact-disc"></i>New Releases</button>
   <button class="dr-item" id="dr-api-playlists"><i class="fas fa-list-ul"></i>Playlists</button>
+  <button class="dr-item" id="dr-offline"><i class="fas fa-download" style="color:#22c55e"></i>Offline Downloads<span id="dr-off-count" style="margin-left:auto;font-size:.75rem;color:#94a3b8"></span></button>
   <button class="dr-item" id="dr-liked"><i class="fas fa-heart"></i>Liked Songs</button>
   <button class="dr-item" id="dr-playlists"><i class="fas fa-layer-group"></i>Create Playlists</button>
   <button class="dr-item" id="dr-spotify"><i class="fab fa-spotify" style="color:#1db954"></i>Spotify Import</button>
   <button class="dr-item" id="dr-tv"><i class="fas fa-tv"></i>Live TV</button>
+  <button class="dr-item" id="dr-install" style="display:none"><i class="fas fa-mobile-alt" style="color:#38bdf8"></i>Install App</button>
   <button class="dr-item" id="dr-dev"><i class="fas fa-code"></i>Developer Option<i class="fas fa-chevron-down" style="margin-left:auto;font-size:.7rem"></i></button>
   <div id="dev-sub">
     <img class="dev-img" id="dev-img" src="image/MukeshB.png" alt="Developer">
@@ -781,11 +816,14 @@ $('gb-toggle').onclick=()=>{
 /* ---------- cards & lists ---------- */
 function createSongCard(t){
   const img=pickLink(t.image,2)||pickLink(t.image,0)||LOGO;
+  const savedOff=!t.isPlaylist&&!t.isAlbum&&offlineMeta.has(String(t.id));
   const sub=t.isPlaylist
     ?(t.songCount?`${t.songCount} songs`:'Playlist')
     :`${t.year?t.year+' - ':''}${t.isAlbum?'Album':formatTime(t.duration)}`;
   const meta=t.isPlaylist?(t.primaryArtists||'API Playlist'):t.primaryArtists;
-  return `<div class="song-card" data-id="${esc(t.id)}"><div class="image-container">
+  const badge=savedOff?'<span class="off-badge"><i class="fas fa-check"></i>OFFLINE</span>':'';
+  const rmBtn=(curView==='offline'&&savedOff)?`<button type="button" class="off-rm" data-off-rm="${esc(t.id)}" aria-label="Remove offline copy"><i class="fas fa-trash"></i></button>`:'';
+  return `<div class="song-card" data-id="${esc(t.id)}"><div class="image-container">${badge}${rmBtn}
     <img src="${esc(img)}" class="w-full aspect-square object-cover" alt="${esc(t.name)}" loading="lazy">
     <div class="play-overlay"><div class="play-button"><i class="fas ${t.isPlaylist?'fa-list-ul':'fa-play'}"></i></div></div></div>
     <div class="p-3"><h3 class="font-medium truncate text-sm">${esc(t.name)}</h3>
@@ -799,7 +837,15 @@ function rowHtml(t){
     <div class="text-xs truncate text-gray-400">${esc(t.primaryArtists)}</div></div><span class="text-xs text-gray-500">${formatTime(t.duration)}</span></div>`;
 }
 function register(arr){ arr.forEach(t=>{ results_objects[t.id]={track:t}; }); }
-grid.addEventListener('click',e=>{
+grid.addEventListener('click',async e=>{
+  const rm=e.target.closest('[data-off-rm]');
+  if(rm){
+    e.stopPropagation();
+    const id=rm.dataset.offRm;
+    if(!(await uiConfirm('Remove this song from Offline Downloads?'))) return;
+    await removeOfflineSong(id);
+    return;
+  }
   const c=e.target.closest('.song-card'); if(!c) return;
   const t=results_objects[c.dataset.id]&&results_objects[c.dataset.id].track;
   if(t&&t.isPlaylist) openApiPlaylist(t);
@@ -817,26 +863,171 @@ function markActive(){
   document.querySelectorAll('.song-card,.row').forEach(el=>el.classList.toggle('active',el.dataset.id===id));
 }
 
+/* ---------- offline storage (IndexedDB) + connectivity ---------- */
+const OFF_DB='mm4u_offline_v1', OFF_STORE='songs';
+let offlineMeta=new Map(), activeBlobUrl=null, activeCoverUrl=null, offPlayTok=0;
+const fmtBytes=b=>{ b=Number(b)||0; if(b<1024) return b+' B'; if(b<1048576) return (b/1024).toFixed(1)+' KB'; return (b/1048576).toFixed(1)+' MB'; };
+function offOpen(){
+  return new Promise((resolve,reject)=>{
+    if(typeof indexedDB==='undefined') return reject(new Error('Offline storage is not supported in this browser'));
+    const req=indexedDB.open(OFF_DB,1);
+    req.onupgradeneeded=()=>{ const db=req.result; if(!db.objectStoreNames.contains(OFF_STORE)) db.createObjectStore(OFF_STORE,{keyPath:'id'}); };
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error||new Error('Could not open offline storage'));
+  });
+}
+async function offTx(mode,fn){
+  const db=await offOpen();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(OFF_STORE,mode), store=tx.objectStore(OFF_STORE);
+    const out=fn(store);
+    tx.oncomplete=()=>{ db.close(); resolve(out&&out.result!==undefined?out.result:out); };
+    tx.onerror=()=>{ db.close(); reject(tx.error); };
+    tx.onabort=()=>{ db.close(); reject(tx.error); };
+  });
+}
+const offGet=id=>offTx('readonly',s=>s.get(String(id)));
+const offPut=rec=>offTx('readwrite',s=>s.put(rec));
+const offDel=id=>offTx('readwrite',s=>s.delete(String(id)));
+const offClear=()=>offTx('readwrite',s=>s.clear());
+const offAll=()=>offTx('readonly',s=>s.getAll());
+function setAudioBlob(blob){
+  if(activeBlobUrl){ URL.revokeObjectURL(activeBlobUrl); activeBlobUrl=null; }
+  activeBlobUrl=URL.createObjectURL(blob);
+  audio.src=activeBlobUrl;
+}
+function clearAudioBlob(){
+  if(activeBlobUrl){ URL.revokeObjectURL(activeBlobUrl); activeBlobUrl=null; }
+}
+function setCoverBlob(blob){
+  if(activeCoverUrl){ URL.revokeObjectURL(activeCoverUrl); activeCoverUrl=null; }
+  if(!blob) return '';
+  activeCoverUrl=URL.createObjectURL(blob);
+  return activeCoverUrl;
+}
+function updateOfflineUi(){
+  const n=offlineMeta.size;
+  let totalBytes=0;
+  for(const m of offlineMeta.values()) totalBytes+=(m.size||0);
+  const badge=$('dr-off-count');
+  if(badge) badge.textContent=n?String(n):'';
+  const sum=$('off-summary');
+  if(sum) sum.textContent=n?`${n} song${n===1?'':'s'} saved • ${fmtBytes(totalBytes)}`:'0 songs saved for offline playback';
+  const clr=$('off-clear-all');
+  if(clr) clr.style.display=n?'inline-flex':'none';
+  refreshOfflineBtn();
+}
+function refreshOfflineBtn(){
+  const t=currentSong(), btn=$('ac-download');
+  if(!btn) return;
+  const saved=!!(t&&!t.spotify&&offlineMeta.has(String(t.id)));
+  btn.classList.toggle('on',saved);
+  if(!downloading){
+    btn.querySelector('i').className=saved?'fas fa-check-circle':'fas fa-download';
+    btn.querySelector('span').textContent=saved?'Saved':'Download';
+  }
+}
+async function offInit(){
+  try{
+    const list=await offAll();
+    offlineMeta.clear();
+    for(const r of list){
+      if(!r||!r.id) continue;
+      offlineMeta.set(String(r.id),{...r,audioBlob:undefined,coverBlob:undefined});
+    }
+  }catch(e){}
+  updateOfflineUi();
+}
+async function saveOfflineLyrics(id,res){
+  if(!id||!res||!offlineMeta.has(String(id))) return;
+  try{
+    const rec=await offGet(id);
+    if(!rec) return;
+    rec.lyrics=res;
+    await offPut(rec);
+    const meta=offlineMeta.get(String(id));
+    if(meta) meta.lyrics=res;
+  }catch(e){}
+}
+function showOfflineState(title,msg,onRetry){
+  grid.innerHTML=`<div class="off-empty-box"><i class="fas fa-wifi-slash"></i>
+    <div class="text-base font-semibold text-white">${esc(title||'No internet connection')}</div>
+    <div class="text-sm text-gray-400 mt-1">${esc(msg||'Connect to the internet or play your saved offline songs.')}</div>
+    <div class="off-empty-btns">
+      <button type="button" class="apl-btn primary" id="off-go-saved"><i class="fas fa-download"></i>Offline Downloads (${offlineMeta.size})</button>
+      ${onRetry?'<button type="button" class="apl-btn" id="off-go-retry"><i class="fas fa-redo"></i>Retry</button>':''}
+    </div></div>`;
+  const b1=$('off-go-saved'); if(b1) b1.onclick=showOffline;
+  const b2=$('off-go-retry'); if(b2&&onRetry) b2.onclick=onRetry;
+}
+function updateOnlineBanner(){
+  const offline=!navigator.onLine;
+  const bar=$('offline-bar');
+  if(bar) bar.classList.toggle('show',offline);
+}
+window.addEventListener('online',()=>{ updateOnlineBanner(); toast('Back online'); });
+window.addEventListener('offline',()=>{ updateOnlineBanner(); toast('No internet connection — Offline Mode'); });
+updateOnlineBanner();
+
 /* ---------- playback ---------- */
+function playOfflineRecord(track,rec,tok){
+  if(tok!==offPlayTok) return;
+  if(!rec||!rec.audioBlob){
+    setIsPlaying(false);
+    $('mp-artist').textContent='Offline copy unavailable';
+    return;
+  }
+  const coverUrl=setCoverBlob(rec.coverBlob);
+  if(coverUrl){
+    $('mp-img').src=$('fp-art').src=coverUrl;
+    $('fp-bg').style.backgroundImage=`url("${coverUrl}")`;
+  }
+  setAudioBlob(rec.audioBlob);
+  audio.play().catch(err=>{
+    if(err&&err.name==='AbortError') return;
+    console.error(err); setIsPlaying(false); $('mp-artist').textContent='Could not play offline copy.';
+  });
+}
 function PlayAudio(song_id){
   const entry=results_objects[song_id]; if(!entry) return;
   const track=entry.track; if(track.spotify){ spPlayTrack(track); return; }
+  const sid=String(song_id), hasOff=offlineMeta.has(sid);
   const url=pickLink(track.downloadUrl,bitrateIndex());
-  if(!url){ $('mp-artist').textContent='No playable link for this song'; return; }
+  if(!url&&!hasOff){ $('mp-artist').textContent='No playable link for this song'; return; }
   if($('tv-panel').classList.contains('open')) closeTV();   // music starts: close Live TV so audio doesn't overlap
   spCur=false; spPause();                                   // site music takes over from Spotify
   addRecent(track);
-  if(!currentPlaylist.some(t=>String(t.id)===String(song_id))) currentPlaylist=[track];
-  currentTrackIndex=currentPlaylist.findIndex(t=>String(t.id)===String(song_id));
+  if(!currentPlaylist.some(t=>String(t.id)===sid)) currentPlaylist=[track];
+  currentTrackIndex=currentPlaylist.findIndex(t=>String(t.id)===sid);
   updateSongInfo(track);
   resetProgress(track);
+  updateMediaSession(track); markActive(); refreshLike();
+  if($('full-player').classList.contains('open')){ loadExtras(track); ensureLyrics(); }
+  const tok=++offPlayTok;
+  if((!navigator.onLine&&hasOff)||!url){
+    offGet(sid).then(rec=>playOfflineRecord(track,rec,tok)).catch(()=>{
+      if(tok===offPlayTok){ setIsPlaying(false); $('mp-artist').textContent='Could not open offline song.'; }
+    });
+    return;
+  }
+  if(!navigator.onLine){
+    clearAudioBlob(); audio.removeAttribute('src'); audio.load();
+    setIsPlaying(false);
+    $('mp-artist').textContent='Offline — save this song when online to play';
+    toast('No internet connection');
+    return;
+  }
+  clearAudioBlob();
   audio.src=url;
   audio.play().catch(err=>{
     if(err&&err.name==='AbortError') return;   // skipped to another song quickly: not a real error
-    console.error(err); setIsPlaying(false); $('mp-artist').textContent='Could not play. Try another song or lower bitrate.';
+    if(hasOff){
+      offGet(sid).then(rec=>{ if(rec) playOfflineRecord(track,rec,tok); }).catch(()=>{});
+      return;
+    }
+    console.error(err); setIsPlaying(false);
+    $('mp-artist').textContent=!navigator.onLine?'No internet connection':'Could not play. Try another song or lower bitrate.';
   });
-  updateMediaSession(track); markActive(); refreshLike();
-  if($('full-player').classList.contains('open')){ loadExtras(track); ensureLyrics(); }
 }
 /* reset bar + times when a new song starts */
 function resetProgress(t){
@@ -1218,6 +1409,19 @@ async function loadLyrics(t){
   const token=++lyToken;
   lyBox.dataset.id=String(t.id); lyTimes=null; lyCum=null; lyEls=[]; lyActive=-1;
   if(lyCache[t.id]!==undefined){ renderLyrics(lyCache[t.id]); return; }
+  if(offlineMeta.has(String(t.id))){
+    try{
+      const rec=await offGet(t.id);
+      if(token!==lyToken) return;
+      if(rec&&rec.lyrics){ lyCache[t.id]=rec.lyrics; renderLyrics(rec.lyrics); return; }
+    }catch(e){}
+  }
+  if(!navigator.onLine){
+    lyBox.dataset.id='';
+    lyBox.innerHTML='<div class="ly plain">No internet connection — lyrics unavailable offline</div><button type="button" class="ly-retry" id="ly-retry">Retry</button>';
+    const rb=$('ly-retry'); if(rb) rb.onclick=()=>{ const cur=currentSong(); if(cur){ lyBox.dataset.id=''; loadLyrics(cur); } };
+    return;
+  }
   lyBox.innerHTML='<div class="ly plain">Loading lyrics...</div>';
   const {res,errs}=await findLyrics(t);
   if(token!==lyToken) return;                       // user changed song meanwhile
@@ -1225,6 +1429,7 @@ async function loadLyrics(t){
     const keys=Object.keys(lyCache);
     if(keys.length>=50) delete lyCache[keys[0]];
     lyCache[t.id]=res;
+    saveOfflineLyrics(t.id,res);
   }else lyBox.dataset.id='';                        // failures aren't cached, so reopening retries
   renderLyrics(res,errs);
 }
@@ -1282,6 +1487,7 @@ function refreshLike(){
   const t=currentSong();
   $('ac-like').classList.toggle('on',!!t&&likes.has(String(t.id)));
   $('ac-pl').classList.toggle('on',!!t&&PL.playlists.some(p=>hasTrack(p,t.id)));   // green when the song is in any playlist
+  refreshOfflineBtn();
 }
 $('ac-like').onclick=()=>{
   const t=currentSong(); if(!t) return; const id=String(t.id);
@@ -1625,13 +1831,54 @@ async function downloadSpotifyMatch(name,artist){
   toast('Downloading: '+m.t.name);
   await downloadSong(m.t);
 }
+function triggerFileSave(blob,t){
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  const fname=(t.name+' - '+t.primaryArtists).replace(/[\\/:*?"<>|]+/g,'').replace(/^\.+/,'').trim().slice(0,120)||'track';
+  a.download=fname+'.mp3';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+}
 async function downloadSong(track){
-  if(!track&&spCur){ if(spTrack) await downloadSpotifyMatch(spTrack.name,spTrack.primaryArtists); return; }
+  if(!track&&spCur){
+    if(!navigator.onLine){ await uiAlert('No internet connection. Connect to the internet to download this song.'); return; }
+    if(spTrack) await downloadSpotifyMatch(spTrack.name,spTrack.primaryArtists);
+    return;
+  }
   if(downloading) return;                                   // ignore double taps while a download is running
   const t=track||currentSong(); if(!t) return;
-  const lab=$('ac-download').querySelector('span'), url=pickLink(t.downloadUrl,bitrateIndex()); if(!url) return;
-  const done=()=>{ lab.textContent='Download'; downloading=false; };
+  const sid=String(t.id);
+  const lab=$('ac-download').querySelector('span');
+  const done=()=>{ downloading=false; refreshOfflineBtn(); };
   const fail=msg=>{ done(); uiAlert(msg); };
+
+  // If already saved offline, export MP3 directly from IndexedDB (works 100% offline!)
+  if(offlineMeta.has(sid)){
+    downloading=true;
+    lab.textContent='Exporting...';
+    try{
+      const rec=await offGet(sid);
+      if(rec&&rec.audioBlob){
+        const raw=new Uint8Array(await rec.audioBlob.arrayBuffer());
+        let cover=null;
+        if(rec.coverBlob){
+          const cd=new Uint8Array(await rec.coverBlob.arrayBuffer());
+          cover={data:cd,mime:rec.coverBlob.type||'image/jpeg'};
+        }
+        const blob=tagMP3(raw,{title:t.name,artist:t.primaryArtists,album:t.album||'',year:String(t.year||''),copy:t.copyright||'',cover});
+        triggerFileSave(blob,t);
+        done(); toast('Exported offline MP3');
+        return;
+      }
+    }catch(e){}
+    downloading=false;
+    if(!navigator.onLine) return fail('Could not read the saved offline copy.');
+  }
+
+  if(!navigator.onLine){
+    await uiAlert('No internet connection. Connect to the internet to download this song for offline playback.');
+    return;
+  }
+
+  const url=pickLink(t.downloadUrl,bitrateIndex()); if(!url) return;
   let buf;
   downloading=true;
   try{
@@ -1639,21 +1886,45 @@ async function downloadSong(track){
     if(!t.copyright||!t.album){ const d=await fetchSongDetails(t.id); if(d){ t.album=t.album||d.album; t.copyright=t.copyright||d.copyright; t.year=t.year||d.year; } }
     const r=await fetch(url); if(!r.ok) throw new Error('HTTP '+r.status);
     buf=await r.arrayBuffer();
-  }catch(err){ console.error(err); return fail('The audio server blocks in-page downloads (CORS), so the MP3 can\'t be created.'); }
+  }catch(err){
+    console.error(err);
+    return fail(!navigator.onLine
+      ?'No internet connection. Please check your network and try again.'
+      :'The audio server blocked in-page downloads (CORS), so this song could not be saved.');
+  }
   try{
     if(buf.byteLength<4) throw new Error('Empty audio file received');
     const h=new Uint8Array(buf,0,4), isMP3=(h[0]===73&&h[1]===68&&h[2]===51)||(h[0]===255&&(h[1]&224)===224);
     let mp3;
     if(isMP3) mp3=new Uint8Array(buf);
     else mp3=await toMP3(buf,{4:320,3:160,2:96,1:48}[bitrateIndex()]||128,p=>lab.textContent='Convert '+p+'%');   // bitrates match the dropdown labels
+    lab.textContent='Saving...';
+    const cover=await fetchCover(t);
+    const audioBlob=new Blob([mp3],{type:'audio/mpeg'});
+    const coverBlob=cover?new Blob([cover.data],{type:cover.mime||'image/jpeg'}):null;
+    const savedRec={
+      ...slim(t),
+      id:sid,
+      audioBlob,
+      mime:'audio/mpeg',
+      coverBlob,
+      lyrics:lyCache[t.id]||null,
+      size:audioBlob.size+(coverBlob?coverBlob.size:0),
+      savedAt:Date.now()
+    };
+    let savedOffline=false;
+    try{
+      await offPut(savedRec);
+      offlineMeta.set(sid,{...savedRec,audioBlob:undefined,coverBlob:undefined});
+      savedOffline=true;
+      updateOfflineUi();
+      if(curView==='offline') renderOfflineView();
+    }catch(dbErr){ console.warn('Offline save failed:',dbErr); }
     lab.textContent='Tagging...';
-    const g={title:t.name,artist:t.primaryArtists,album:t.album||'',year:String(t.year||''),copy:t.copyright||'',cover:await fetchCover(t)};
+    const g={title:t.name,artist:t.primaryArtists,album:t.album||'',year:String(t.year||''),copy:t.copyright||'',cover};
     const blob=tagMP3(mp3,g);
-    const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
-    const fname=(t.name+' - '+t.primaryArtists).replace(/[\\/:*?"<>|]+/g,'').replace(/^\.+/,'').trim().slice(0,120)||'track';
-    a.download=fname+'.mp3';
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60000);
-    done(); toast('Download started');
+    triggerFileSave(blob,t);
+    done(); toast(savedOffline?'Saved for offline & downloaded':'Download started');
   }catch(err){ console.error(err); fail('Could not create the MP3: '+err.message); }
 }
 $('ac-download').onclick=()=>downloadSong();
@@ -1676,6 +1947,12 @@ async function doSaavnSearch(query,NotScroll,isMore){
   closeTV(); closePanel(); closeSpotifyPanel();        // searching from Live TV / playlists / Spotify goes back to results
   setView('home');
   const nextPage=isMore?page_index+1:1;
+  if(!navigator.onLine){
+    loadMoreBtn.style.display='none';
+    if(!isMore) showOfflineState('No internet connection','Check your internet connection or play songs you saved offline.',()=>doSaavnSearch(query,NotScroll,false));
+    else toast('No internet connection');
+    return;
+  }
   if(!isMore) showLoader();
   try{
     const results=(await fetchSearch(query,PAGE_SIZE,nextPage)).map(normalize).filter(t=>t&&t.id);
@@ -1696,7 +1973,12 @@ async function doSaavnSearch(query,NotScroll,isMore){
     if(!NotScroll&&!isMore) grid.scrollIntoView({behavior:'smooth'});
     loadMoreBtn.style.display=results.length<PAGE_SIZE?'none':'inline-block';
     markActive();
-  }catch(err){ if(tok!==searchToken) return; console.error(err); isMore?uiAlert('Could not load more: '+err.message):showError(err.message); }
+  }catch(err){
+    if(tok!==searchToken) return;
+    console.error(err);
+    if(!navigator.onLine&&!isMore) showOfflineState('No internet connection','Check your internet connection or play songs you saved offline.',()=>doSaavnSearch(query,NotScroll,false));
+    else isMore?uiAlert('Could not load more: '+err.message):showError(err.message);
+  }
 }
 loadMoreBtn.addEventListener('click',()=>{
   const old=loadMoreBtn.textContent; loadMoreBtn.textContent='Loading...'; loadMoreBtn.disabled=true;
@@ -1781,6 +2063,7 @@ function setView(v){
   curView=v;
   $('nr-bar').classList.toggle('show',v==='new');
   $('apl-bar').classList.toggle('show',v==='playlists');
+  $('offline-head').classList.toggle('show',v==='offline');
   $('genre-bar').classList.toggle('hide',v!=='home');
   if(v!=='playlists') aplLoadingAll=false;
   if(v!=='home'&&v!=='playlists') loadMoreBtn.style.display='none';
@@ -2012,6 +2295,38 @@ async function openApiPlaylist(pl){
     if(tok===searchToken){ aplInfo.textContent=pl.name; showError('Could not load playlist: '+err.message); }
   }
 }
+function renderOfflineView(){
+  const list=[...offlineMeta.values()].sort((a,b)=>(b.savedAt||0)-(a.savedAt||0));
+  updateOfflineUi();
+  if(!list.length){
+    grid.innerHTML='<div class="off-empty-box"><i class="fas fa-download" style="color:#818cf8"></i><div class="text-base font-semibold text-white">No offline songs yet</div><div class="text-sm text-gray-400 mt-1">Open any song online and tap Download to save it here for offline playback.</div></div>';
+    return;
+  }
+  showList(list,'');
+}
+async function removeOfflineSong(id){
+  try{ await offDel(id); }catch(e){}
+  offlineMeta.delete(String(id));
+  updateOfflineUi();
+  if(curView==='offline') renderOfflineView();
+  toast('Removed from offline downloads');
+}
+function showOffline(){
+  closeDrawer(); closeFull(); closePanel(); closeTV(); closeSpotifyPanel();
+  viewLiked=false; ++searchToken; markGenre(''); lastSearch=''; setView('offline');
+  renderOfflineView();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+$('dr-offline').onclick=showOffline;
+$('off-bar-btn').onclick=showOffline;
+$('off-clear-all').onclick=async()=>{
+  if(!offlineMeta.size||!(await uiConfirm('Delete all saved offline songs?'))) return;
+  try{ await offClear(); }catch(e){}
+  offlineMeta.clear();
+  updateOfflineUi();
+  if(curView==='offline') renderOfflineView();
+  toast('Offline downloads cleared');
+};
 $('dr-recent').onclick=showRecent;
 $('dr-new').onclick=showNew;
 $('dr-api-playlists').onclick=showApiPlaylists;
@@ -2033,7 +2348,44 @@ if(clearBtn) clearBtn.onclick=async e=>{
   if(viewLiked) showLiked();
 };
 
-window.addEventListener('load',()=>doSaavnSearch(homeLang,true));
+window.addEventListener('load',async()=>{
+  await offInit();
+  updateOnlineBanner();
+  if(!navigator.onLine){
+    if(offlineMeta.size) showOffline();
+    else showOfflineState('No internet connection','Connect to the internet to browse music, or download songs when online to play offline.',()=>doSaavnSearch(homeLang,true));
+    return;
+  }
+  doSaavnSearch(homeLang,true);
+});
+// Register service worker for offline app shell
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{ navigator.serviceWorker.register('/sw.js').catch(()=>{}); });
+}
+// In-app install prompt (Android/Desktop beforeinstallprompt + iOS Safari guide)
+(function(){
+  const btn=$('dr-install'); if(!btn) return;
+  const isStandalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  if(isStandalone) return;
+  const isIOS=/iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase());
+  let deferred=null;
+  window.addEventListener('beforeinstallprompt',e=>{
+    e.preventDefault(); deferred=e; btn.style.display='flex';
+  });
+  window.addEventListener('appinstalled',()=>{ deferred=null; btn.style.display='none'; toast('App installed'); });
+  if(isIOS) btn.style.display='flex';
+  btn.addEventListener('click',async()=>{
+    closeDrawer();
+    if(deferred){
+      await deferred.prompt();
+      const c=await deferred.userChoice;
+      if(c&&c.outcome==='accepted') btn.style.display='none';
+      deferred=null;
+    }else if(isIOS){
+      await uiAlert('To install on iPhone / iPad:\n1. Tap the Share button in Safari.\n2. Scroll down and tap "Add to Home Screen".');
+    }
+  });
+})();
 
 /* ---------- SPOTIFY (login + in-page playback with the Web Playback SDK, Premium) ---------- */
 // PKCE only. Never put the Client Secret in this file.

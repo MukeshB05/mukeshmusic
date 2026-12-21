@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "MUKESH MUSIC 4U",
+  "short_name": "MukeshMusic",
+  "description": "MUKESH MUSIC 4U is an online and offline music player",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#062a66",
+  "background_color": "#070d1c",
+  "icons": [
+    {
+      "src": "/image/MukeshB.png",
+      "sizes": "1254x1254",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
