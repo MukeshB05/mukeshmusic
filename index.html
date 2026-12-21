@@ -223,9 +223,55 @@ a.avatar img{border-radius:100%;width:50px;height:50px;object-fit:cover;border:2
 #mm-modal-msg{font-size:.9rem;line-height:1.45;white-space:pre-line;word-break:break-word}
 #mm-modal-in{width:100%;margin-top:.75rem;display:none}
 #mm-modal-btns{display:flex;justify-content:flex-end;gap:.5rem;margin-top:1rem}
+/* splash screen */
+#splash{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:2rem 1.25rem calc(1.75rem + env(safe-area-inset-bottom,0px));background:radial-gradient(circle at 50% 35%,#10326e 0%,#061b42 48%,#070d1c 100%);color:#f8fafc;text-align:center;transition:opacity .5s ease,visibility .5s ease}
+#splash.hide{opacity:0;visibility:hidden;pointer-events:none}
+.sp-skip{align-self:flex-end;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#cbd5e1;padding:.32rem .85rem;border-radius:999px;font-size:.78rem;font-weight:600;cursor:pointer;transition:background .2s,color .2s}
+.sp-skip:hover{background:rgba(255,255,255,.18);color:#fff}
+.spl-center{display:flex;flex-direction:column;align-items:center;gap:1.1rem;max-width:420px;width:100%}
+.spl-logo-wrap{width:min(78vw,300px);display:flex;align-items:center;justify-content:center;animation:splIn .7s cubic-bezier(.22,1,.36,1) both}
+.spl-logo{width:100%;max-height:220px;object-fit:contain;border-radius:1rem;filter:drop-shadow(0 18px 40px rgba(0,0,0,.45))}
+.spl-title{font-size:clamp(1.25rem,4.5vw,1.7rem);font-weight:800;letter-spacing:.01em;background:linear-gradient(90deg,#ffffff 0%,#c7d2fe 55%,#818cf8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;animation:splUp .7s .15s ease both}
+.spl-bar{width:min(62vw,210px);height:4px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden;animation:splUp .7s .25s ease both}
+.spl-bar-fill{height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#4f46e5,#818cf8,#38bdf8);animation:splLoad 3.4s linear forwards}
+.spl-foot{display:flex;flex-direction:column;align-items:center;gap:.75rem;animation:splUp .7s .3s ease both}
+.spl-credit{font-size:.86rem;color:#cbd5e1;letter-spacing:.02em}
+.spl-credit strong{color:#fff;font-weight:700}
+.spl-socials{display:flex;align-items:center;justify-content:center;gap:.65rem;flex-wrap:wrap}
+.spl-soc{display:inline-flex;align-items:center;gap:.45rem;padding:.45rem .9rem;border-radius:999px;font-size:.8rem;font-weight:600;color:#f1f5f9;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);text-decoration:none;transition:transform .15s,background .2s,border-color .2s}
+.spl-soc:hover{transform:translateY(-1px);color:#fff}
+.spl-soc.fb i{color:#3b82f6}
+.spl-soc.fb:hover{background:rgba(59,130,246,.2);border-color:rgba(59,130,246,.5)}
+.spl-soc.ig i{color:#f43f5e}
+.spl-soc.ig:hover{background:rgba(244,63,94,.2);border-color:rgba(244,63,94,.5)}
+@keyframes splIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+@keyframes splUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes splLoad{to{width:100%}}
+@media(prefers-reduced-motion:reduce){.spl-logo-wrap,.spl-title,.spl-bar,.spl-foot,.spl-bar-fill{animation:none}.spl-bar-fill{width:100%}#splash{transition-duration:.15s}}
 </style>
 </head>
 <body>
+<div id="splash" role="dialog" aria-label="Welcome to MukeshMusic4U">
+  <button type="button" class="sp-skip" id="spl-skip">Skip</button>
+  <div class="spl-center">
+    <div class="spl-logo-wrap">
+      <img id="spl-logo" class="spl-logo" src="image/MukeshMusic4ULogoReveal.gif" alt="MukeshMusic4U Logo">
+    </div>
+    <h1 class="spl-title">Welcome to MukeshMusic4U</h1>
+    <div class="spl-bar" aria-hidden="true"><div class="spl-bar-fill"></div></div>
+  </div>
+  <div class="spl-foot">
+    <div class="spl-credit">Created &amp; Designed By <strong>MUKESH B</strong></div>
+    <div class="spl-socials">
+      <a class="spl-soc fb" href="https://www.facebook.com/Mukeshb2305" target="_blank" rel="noopener noreferrer" aria-label="Facebook Mukeshb2305">
+        <i class="fab fa-facebook-f" aria-hidden="true"></i><span>Mukeshb2305</span>
+      </a>
+      <a class="spl-soc ig" href="https://www.instagram.com/Mukeshb2305" target="_blank" rel="noopener noreferrer" aria-label="Instagram Mukeshb2305">
+        <i class="fab fa-instagram" aria-hidden="true"></i><span>Mukeshb2305</span>
+      </a>
+    </div>
+  </div>
+</div>
 <header class="fixed-header">
   <div class="container mx-auto px-4 py-3">
     <div class="flex items-center">
@@ -2298,6 +2344,34 @@ async function lvBeat(){
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') lvBeat(); });
 window.addEventListener('pagehide',()=>{ fetch(`${LV_DB}/live/${encodeURIComponent(LV_ID)}.json`,{method:'DELETE',keepalive:true}).catch(()=>{}); });
 lvBeat(); setInterval(lvBeat,20000);
+
+/* ---------- SPLASH SCREEN ---------- */
+(function(){
+  const splash=$('splash'), splLogo=$('spl-logo'), splSkip=$('spl-skip');
+  if(!splash) return;
+  let closed=false, timer=null;
+  const closeSplash=()=>{
+    if(closed) return;
+    closed=true;
+    clearTimeout(timer);
+    splash.classList.add('hide');
+    splash.setAttribute('aria-hidden','true');
+  };
+  if(splLogo){
+    let fellBack=false;
+    splLogo.addEventListener('error',()=>{
+      if(fellBack) return;
+      fellBack=true;
+      splLogo.src='https://i.ibb.co/kgqH4rG6/Mukesh-Music4-U.png';
+    });
+  }
+  if(splSkip) splSkip.addEventListener('click',e=>{ e.stopPropagation(); closeSplash(); });
+  splash.addEventListener('click',e=>{ if(!e.target.closest('a')) closeSplash(); });
+  const q=new URLSearchParams(location.search);
+  const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(q.has('code')||q.has('error')) closeSplash();
+  else timer=setTimeout(closeSplash,reduced?900:3600);
+})();
 </script>
 </body>
 </html>
