@@ -503,7 +503,7 @@ a.avatar img{border-radius:100%;width:50px;height:50px;object-fit:cover;border:2
   <button class="dr-item" id="dr-tv"><i class="fas fa-tv"></i>Live TV</button>
   <button class="dr-item" id="dr-dev"><i class="fas fa-code"></i>Developer Option<i class="fas fa-chevron-down" style="margin-left:auto;font-size:.7rem"></i></button>
   <div id="dev-sub">
-    <img class="dev-img" src="https://mukeshmusic4u.pages.dev/image/MukeshB.png" alt="Developer">
+    <img class="dev-img" id="dev-img" src="image/MukeshB.png" alt="Developer">
     <div class="dev-name">Mukesh B</div>
     <div class="dev-place"><i class="fas fa-map-marker-alt"></i>Kanyakumari District, Tamil Nadu</div>
     <a class="dev-web" href="https://mukeshb.pages.dev" target="_blank" rel="noopener noreferrer"><i class="fas fa-globe"></i>mukeshb.pages.dev</a>
@@ -1738,6 +1738,7 @@ $('menu-btn').onclick=openDrawer; dov.onclick=closeDrawer;
 /* one Escape handler: closes the top-most layer only */
 document.addEventListener('keydown',e=>{
   if(e.key!=='Escape') return;
+  if($('splash')&&!$('splash').classList.contains('hide')){ $('splash').click(); return; }
   if($('mm-modal-ov').classList.contains('open')){
     const isCancelVisible=$('mm-modal-cancel').style.display!=='none';
     const isPrompt=$('mm-modal-in').style.display!=='none';
@@ -2366,6 +2367,8 @@ lvBeat(); setInterval(lvBeat,20000);
     });
   }
   if(splSkip) splSkip.addEventListener('click',e=>{ e.stopPropagation(); closeSplash(); });
+  const devImg=$('dev-img');
+  if(devImg) devImg.addEventListener('error',()=>{ devImg.src=LOGO; },{once:true});
   splash.addEventListener('click',e=>{ if(!e.target.closest('a')) closeSplash(); });
   const q=new URLSearchParams(location.search);
   const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
