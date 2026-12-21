@@ -1,5 +1,8 @@
 {
   "name": "MUKESH MUSIC 4U",
   "description": "MUKESH MUSIC 4U is an online ad free music player",
-  "requestFramePermissions": []
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

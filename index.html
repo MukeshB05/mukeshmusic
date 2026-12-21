@@ -32,6 +32,25 @@ body{background:#0f172a;color:#e2e8f0;font-family:system-ui,-apple-system,sans-s
 .search-bar:focus{border-color:var(--primary);outline:none}
 .genre-tag{background:#334155;color:#e2e8f0;padding:.375rem .75rem;border-radius:.75rem;margin:.2rem;cursor:pointer;transition:all .2s}
 .genre-tag:hover,.genre-tag.on{background:var(--primary)}
+/* home genres bar (modern compact model) */
+#genre-bar{margin-bottom:1rem}
+.gb-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem;gap:.5rem}
+.gb-title{display:flex;align-items:center;gap:.45rem;font-size:.82rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#94a3b8}
+.gb-title i{color:#818cf8}
+.gb-controls{display:flex;align-items:center;gap:.35rem}
+.gb-nav{display:none;width:28px;height:28px;border-radius:50%;background:#1e293b;border:1px solid #334155;color:#cbd5e1;align-items:center;justify-content:center;font-size:.7rem;cursor:pointer;transition:.2s}
+.gb-nav:hover{background:#334155;color:#fff}
+@media(min-width:640px){#genre-bar:not(.expanded) .gb-nav{display:flex}}
+.gb-toggle{background:#1e293b;border:1px solid #334155;color:#cbd5e1;padding:.28rem .65rem;border-radius:.5rem;font-size:.74rem;font-weight:600;cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:.3rem}
+.gb-toggle:hover{background:#334155;color:#fff}
+#genre-tags{display:flex;flex-wrap:nowrap;gap:.45rem;overflow-x:auto;padding:.15rem .1rem .35rem;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-behavior:smooth}
+#genre-tags::-webkit-scrollbar{display:none}
+#genre-bar.expanded #genre-tags{flex-wrap:wrap;overflow-x:visible;padding-bottom:.15rem}
+.g-chip{flex:none;display:inline-flex;align-items:center;gap:.35rem;background:#1e293b;border:1px solid #334155;color:#e2e8f0;padding:.45rem .85rem;border-radius:999px;font-size:.8rem;font-weight:500;white-space:nowrap;cursor:pointer;transition:background .2s,border-color .2s,color .2s,transform .15s,box-shadow .2s}
+.g-chip:hover{background:#334155;border-color:#475569;color:#fff;transform:translateY(-1px)}
+.g-chip.on{background:var(--primary);border-color:#6366f1;color:#fff;box-shadow:0 4px 14px rgba(79,70,229,.35)}
+.g-chip i{font-size:.72rem;opacity:.85}
+#genre-bar.hide{display:none}
 .loader{width:48px;height:48px;border:5px solid #fff;border-bottom-color:var(--primary);border-radius:50%;display:inline-block;box-sizing:border-box;animation:rotation 1s linear infinite}
 @keyframes rotation{to{transform:rotate(360deg)}}
 /* header: live views (center) + Live TV (right) */
@@ -170,7 +189,8 @@ a.avatar img{border-radius:100%;width:50px;height:50px;object-fit:cover;border:2
 #tv-panel{position:fixed;left:0;right:0;top:0;bottom:70px;z-index:52;background:#000;display:flex;flex-direction:column;transform:translateY(100%);visibility:hidden;transition:transform .3s,visibility .3s}
 #tv-panel.open{transform:none;visibility:visible}
 #tv-frame{flex:1;width:100%;border:0;background:#000}
-.tv-logo{height:38px;width:auto;object-fit:contain}
+#tv-panel .pl-top{position:relative}
+.tv-logo{position:absolute;left:50%;transform:translateX(-50%);height:40px;width:auto;max-width:calc(100% - 150px);object-fit:contain;pointer-events:none}
 /* in-page modal dialog (replaces alert/confirm/prompt for iframe support) */
 #mm-modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:100;display:none;align-items:center;justify-content:center;padding:1rem}
 #mm-modal-ov.open{display:flex}
@@ -207,7 +227,17 @@ a.avatar img{border-radius:100%;width:50px;height:50px;object-fit:cover;border:2
 
 <main class="container mx-auto px-4">
   <div id="nr-bar"></div>
-  <div class="flex flex-wrap gap-2 mb-4" id="genre-tags"></div>
+  <section id="genre-bar" aria-label="Genres">
+    <div class="gb-head">
+      <span class="gb-title"><i class="fas fa-compass"></i>Genres</span>
+      <div class="gb-controls">
+        <button type="button" class="gb-nav" id="gb-prev" aria-label="Scroll genres left"><i class="fas fa-chevron-left"></i></button>
+        <button type="button" class="gb-nav" id="gb-next" aria-label="Scroll genres right"><i class="fas fa-chevron-right"></i></button>
+        <button type="button" class="gb-toggle" id="gb-toggle" aria-expanded="false"><span>More</span><i class="fas fa-chevron-down"></i></button>
+      </div>
+    </div>
+    <div id="genre-tags"></div>
+  </section>
   <div id="saavn-results" class="song-grid"><div class="text-center col-span-full">Loading featured songs...</div></div>
   <div class="text-center mt-6 mb-24">
     <button id="loadmore" class="bg-indigo-600 text-white px-5 py-2 rounded-lg text-sm" style="display:none">Load More</button>
@@ -235,7 +265,7 @@ a.avatar img{border-radius:100%;width:50px;height:50px;object-fit:cover;border:2
 <div id="tv-panel">
   <div class="pl-top">
     <button class="cbtn" id="tv-back" aria-label="Close"><i class="fas fa-times"></i></button>
-    <img src="https://tv23.mukeshlive.workers.dev/image/Dreamly5livetv.png" alt="Dreamly5 Live TV" class="tv-logo">
+    <img id="tv-logo" src="image/dreamly5tv.png" alt="Dreamly5 Live TV" class="tv-logo">
     <div class="lv-box" title="People listening now"><span class="lv-dot"></span><i class="fas fa-eye"></i><span id="lv-count-tv">1</span></div>
   </div>
   <iframe id="tv-frame" title="Live TV" allowfullscreen
@@ -545,11 +575,52 @@ async function fetchSongDetails(id){
 }
 
 /* ---------- genres ---------- */
-['Best of 90s - Tamil','Hariharan - Tamil','Best of 2000s - Malayalam','Tamil 2000s','Kalabhavan Mani','Thalapathy Vijay - Tamil','Anirudh - Tamil','Sid Sriram - Tamil','Yuvan Shankar Raja - Tamil','S.A. Rajkumar - Tamil','Vivek - Tamil','Deva Songs','A. R. Rahman - Tamil','Shyam Dharman - Malayalam','Unaroo','Vineeth Sreenivasan','Ouseppachan','Gireesh Puthenchery','M. Jayachandran','Vidyasagar - Malayalam','Ivan Torrent - Music'].forEach(g=>{
-  const b=document.createElement('button'); b.className='genre-tag'; b.textContent=g;
-  b.onclick=()=>{ $('saavn-search-box').value=g; doSaavnSearch(g); }; $('genre-tags').appendChild(b);
+const HOME_GENRES=[
+  {label:'All',query:'tamil',icon:'fa-fire'},
+  'Best of 90s - Tamil','Hariharan - Tamil','Best of 2000s - Malayalam','Tamil 2000s',
+  'Kalabhavan Mani','Thalapathy Vijay - Tamil','Anirudh - Tamil','Sid Sriram - Tamil',
+  'Yuvan Shankar Raja - Tamil','S.A. Rajkumar - Tamil','Vivek - Tamil','Deva Songs',
+  'A. R. Rahman - Tamil','Shyam Dharman - Malayalam','Unaroo','Vineeth Sreenivasan',
+  'Ouseppachan','Gireesh Puthenchery','M. Jayachandran','Vidyasagar - Malayalam',
+  'Ivan Torrent - Music'
+];
+const genreWrap=$('genre-tags'), genreBar=$('genre-bar');
+HOME_GENRES.forEach(item=>{
+  const label=typeof item==='string'?item:item.label;
+  const query=typeof item==='string'?item:item.query;
+  const b=document.createElement('button');
+  b.type='button'; b.className='g-chip'; b.dataset.query=query;
+  if(typeof item==='object'&&item.icon){
+    const ic=document.createElement('i'); ic.className='fas '+item.icon; b.appendChild(ic);
+  }
+  const sp=document.createElement('span'); sp.textContent=label; b.appendChild(sp);
+  b.onclick=()=>{
+    $('saavn-search-box').value=query==='tamil'?'':query;
+    doSaavnSearch(query,true);
+  };
+  genreWrap.appendChild(b);
 });
-function markGenre(q){ document.querySelectorAll('#genre-tags .genre-tag').forEach(b=>b.classList.toggle('on',b.textContent===q)); }
+function markGenre(q){
+  const target=String(q||'').trim().toLowerCase();
+  let activeEl=null;
+  genreWrap.querySelectorAll('.g-chip').forEach(b=>{
+    const on=!!target&&b.dataset.query.toLowerCase()===target;
+    b.classList.toggle('on',on);
+    if(on) activeEl=b;
+  });
+  if(activeEl&&!genreBar.classList.contains('expanded')){
+    activeEl.scrollIntoView({inline:'nearest',block:'nearest',behavior:'smooth'});
+  }
+}
+$('gb-prev').onclick=()=>{ genreWrap.scrollBy({left:-260,behavior:'smooth'}); };
+$('gb-next').onclick=()=>{ genreWrap.scrollBy({left:260,behavior:'smooth'}); };
+$('gb-toggle').onclick=()=>{
+  const exp=genreBar.classList.toggle('expanded');
+  const btn=$('gb-toggle');
+  btn.setAttribute('aria-expanded',String(exp));
+  btn.querySelector('span').textContent=exp?'Less':'More';
+  btn.querySelector('i').className=exp?'fas fa-chevron-up':'fas fa-chevron-down';
+};
 
 /* ---------- cards & lists ---------- */
 function createSongCard(t){
@@ -1113,6 +1184,12 @@ function closeTV(){
   releaseWakeLock();                                  // stops when Live TV closes
 }
 $('dr-tv').onclick=openTV; $('tv-back').onclick=closeTV; $('hdr-tv').onclick=openTV;
+const tvLogo=$('tv-logo');
+if(tvLogo){
+  const fb=()=>{ if(!tvLogo.dataset.fb){ tvLogo.dataset.fb='1'; tvLogo.src='/image/dreamly5musictv.png'; } };
+  tvLogo.addEventListener('error',fb,{once:true});
+  if(tvLogo.complete&&tvLogo.naturalWidth===0) fb();
+}
 
 /* ---- add-to-playlist sheet (player "Playlist" button) ---- */
 function renderSheet(){
@@ -1392,13 +1469,13 @@ let curView='home';
 function setView(v){
   curView=v;
   $('nr-bar').classList.toggle('show',v==='new');
-  $('genre-tags').style.display=(v==='new'||v==='recent')?'none':'';
+  $('genre-bar').classList.toggle('hide',v!=='home');
   if(v!=='home') loadMoreBtn.style.display='none';
 }
 /* show a list of songs/albums in the grid; only playable songs become the queue */
 function showList(arr,title){
   register(arr);
-  const cur=audio.src?currentSong():null, songs=arr.filter(t=>!t.isAlbum);
+  const cur=audio.getAttribute('src')?currentSong():null, songs=arr.filter(t=>!t.isAlbum);
   currentPlaylist=songs.slice(); currentTrackIndex=-1;
   if(cur){
     results_objects[cur.id]={track:cur};
