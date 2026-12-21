@@ -86,13 +86,15 @@ body{background:#0f172a;color:#e2e8f0;font-family:system-ui,-apple-system,sans-s
 #offline-bar .off-act:hover{background:#fde68a}
 #offline-head{display:none;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;margin-bottom:1rem;padding:.65rem .85rem;background:#1e293b;border:1px solid #334155;border-radius:.75rem}
 #offline-head.show{display:flex}
-.off-badge{position:absolute;top:.45rem;left:.45rem;z-index:2;background:rgba(21,128,61,.92);color:#fff;font-size:.62rem;font-weight:700;letter-spacing:.04em;padding:.15rem .45rem;border-radius:999px;display:inline-flex;align-items:center;gap:.25rem;pointer-events:none}
+.off-badge{position:absolute;top:.45rem;left:.45rem;z-index:2;background:rgba(21,128,61,.94);color:#fff;font-size:.6rem;font-weight:700;letter-spacing:.04em;padding:.16rem .46rem;border-radius:999px;display:inline-flex;align-items:center;gap:.24rem;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.off-badge svg{width:10px;height:10px;flex:none}
 .off-rm{position:absolute;top:.35rem;right:.35rem;z-index:3;width:28px;height:28px;border-radius:50%;border:0;background:rgba(15,23,42,.82);color:#fca5a5;display:flex;align-items:center;justify-content:center;font-size:.72rem;cursor:pointer;transition:.15s}
 .off-rm:hover{background:#dc2626;color:#fff}
 #ac-download.on i{color:#22c55e}
 .off-empty-box{grid-column:1/-1;text-align:center;padding:2.2rem 1rem;background:#1e293b;border:1px solid #334155;border-radius:.9rem}
-.off-empty-box i{font-size:2rem;color:#f59e0b;margin-bottom:.6rem}
+.off-empty-box svg,.off-empty-box i{width:40px;height:40px;font-size:2rem;color:#f59e0b;margin:0 auto .65rem;display:block}
 .off-empty-btns{display:flex;justify-content:center;gap:.55rem;flex-wrap:wrap;margin-top:1rem}
+.off-ico{width:16px;height:16px;flex:none;vertical-align:-3px;display:inline-block}
 /* full player */
 #full-player{position:fixed;inset:0;z-index:60;background:linear-gradient(var(--bg1,#1e1b4b),#0f172a 75%);transition:transform .35s,background .6s;transform:translateY(100%);overflow-y:auto;visibility:hidden}
 #full-player.open{transform:none;visibility:visible}
@@ -426,7 +428,7 @@ a.avatar img{border-radius:100%;width:50px;height:50px;object-fit:cover;border:2
 
 <!-- OFFLINE NOTICE BAR -->
 <div id="offline-bar" role="status" aria-live="polite">
-  <span><i class="fas fa-wifi-slash mr-1.5" style="margin-right:.4rem"></i>No internet connection — Offline Mode</span>
+  <span style="display:inline-flex;align-items:center;gap:.45rem"><svg class="off-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.58 9"/><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>No internet connection — Offline Mode</span>
   <button type="button" class="off-act" id="off-bar-btn">Offline Songs</button>
 </div>
 
@@ -573,6 +575,9 @@ a.avatar img{border-radius:100%;width:50px;height:50px;object-fit:cover;border:2
 const API_BASE = "https://dreamly5api-three.vercel.app/api/".replace(/\/+$/,'');
 const PAGE_SIZE = 40;
 const LOGO = 'https://i.ibb.co/FbWXTx0t/Mukesh-Music4-U.jpg';
+const OFFLINE_LOGO = '/image/MukeshB.png';
+const OFF_WIFI_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.58 9"/><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>';
+const OFF_CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
 let results_objects = {}, lastSearch = '', page_index = 1, currentPlaylist = [], currentTrackIndex = -1;
 let isPlaying = false, shuffle = false, repeatMode = 0, seeking = false, workingEndpoint = 0, extrasToken = 0, searchToken = 0, lists = {album:[],sugg:[]};
 let viewLiked = false, downloading = false;
@@ -814,25 +819,33 @@ $('gb-toggle').onclick=()=>{
 };
 
 /* ---------- cards & lists ---------- */
+function trackCoverSrc(t,preferredIdx){
+  if(!t) return OFFLINE_LOGO;
+  const sid=String(t.id);
+  const offUrl=offlineCovers.get(sid);
+  if(offUrl) return offUrl;
+  if(!navigator.onLine) return OFFLINE_LOGO;
+  return pickLink(t.image,preferredIdx)||pickLink(t.image,0)||OFFLINE_LOGO;
+}
 function createSongCard(t){
-  const img=pickLink(t.image,2)||pickLink(t.image,0)||LOGO;
+  const img=trackCoverSrc(t,2);
   const savedOff=!t.isPlaylist&&!t.isAlbum&&offlineMeta.has(String(t.id));
   const sub=t.isPlaylist
     ?(t.songCount?`${t.songCount} songs`:'Playlist')
     :`${t.year?t.year+' - ':''}${t.isAlbum?'Album':formatTime(t.duration)}`;
   const meta=t.isPlaylist?(t.primaryArtists||'API Playlist'):t.primaryArtists;
-  const badge=savedOff?'<span class="off-badge"><i class="fas fa-check"></i>OFFLINE</span>':'';
+  const badge=savedOff?`<span class="off-badge">${OFF_CHECK_SVG}OFFLINE</span>`:'';
   const rmBtn=(curView==='offline'&&savedOff)?`<button type="button" class="off-rm" data-off-rm="${esc(t.id)}" aria-label="Remove offline copy"><i class="fas fa-trash"></i></button>`:'';
   return `<div class="song-card" data-id="${esc(t.id)}"><div class="image-container">${badge}${rmBtn}
-    <img src="${esc(img)}" class="w-full aspect-square object-cover" alt="${esc(t.name)}" loading="lazy">
+    <img src="${esc(img)}" class="w-full aspect-square object-cover" alt="${esc(t.name)}" loading="lazy" data-fb-logo="1">
     <div class="play-overlay"><div class="play-button"><i class="fas ${t.isPlaylist?'fa-list-ul':'fa-play'}"></i></div></div></div>
     <div class="p-3"><h3 class="font-medium truncate text-sm">${esc(t.name)}</h3>
     <p class="text-xs text-gray-400 truncate">${esc(meta)}</p>
     <p class="text-xs text-gray-500 mt-1">${esc(sub)}</p></div></div>`;
 }
 function rowHtml(t){
-  const img=pickLink(t.image,1)||pickLink(t.image,0)||LOGO;
-  return `<div class="row" data-id="${esc(t.id)}"><img src="${esc(img)}" alt="">
+  const img=trackCoverSrc(t,1);
+  return `<div class="row" data-id="${esc(t.id)}"><img src="${esc(img)}" alt="" data-fb-logo="1">
     <div class="min-w-0 flex-1"><div class="text-sm truncate text-gray-200">${esc(t.name)}</div>
     <div class="text-xs truncate text-gray-400">${esc(t.primaryArtists)}</div></div><span class="text-xs text-gray-500">${formatTime(t.duration)}</span></div>`;
 }
@@ -865,7 +878,26 @@ function markActive(){
 
 /* ---------- offline storage (IndexedDB) + connectivity ---------- */
 const OFF_DB='mm4u_offline_v1', OFF_STORE='songs';
-let offlineMeta=new Map(), activeBlobUrl=null, activeCoverUrl=null, offPlayTok=0;
+let offlineMeta=new Map(), offlineCovers=new Map(), activeBlobUrl=null, activeCoverUrl=null, offPlayTok=0;
+function setOfflineCover(id,blob){
+  const sid=String(id);
+  const old=offlineCovers.get(sid);
+  if(old){ URL.revokeObjectURL(old); offlineCovers.delete(sid); }
+  if(blob){
+    try{ offlineCovers.set(sid,URL.createObjectURL(blob)); }catch(e){}
+  }
+}
+function clearOfflineCovers(){
+  for(const u of offlineCovers.values()){ try{ URL.revokeObjectURL(u); }catch(e){} }
+  offlineCovers.clear();
+}
+document.addEventListener('error',e=>{
+  const el=e.target;
+  if(el&&el.tagName==='IMG'&&!el.dataset.offFb&&(el.dataset.fbLogo==='1'||el.id==='mp-img'||el.id==='fp-art')){
+    el.dataset.offFb='1';
+    el.src=OFFLINE_LOGO;
+  }
+},true);
 const fmtBytes=b=>{ b=Number(b)||0; if(b<1024) return b+' B'; if(b<1048576) return (b/1024).toFixed(1)+' KB'; return (b/1048576).toFixed(1)+' MB'; };
 function offOpen(){
   return new Promise((resolve,reject)=>{
@@ -930,10 +962,13 @@ function refreshOfflineBtn(){
 async function offInit(){
   try{
     const list=await offAll();
+    clearOfflineCovers();
     offlineMeta.clear();
     for(const r of list){
       if(!r||!r.id) continue;
-      offlineMeta.set(String(r.id),{...r,audioBlob:undefined,coverBlob:undefined});
+      const sid=String(r.id);
+      if(r.coverBlob) setOfflineCover(sid,r.coverBlob);
+      offlineMeta.set(sid,{...r,audioBlob:undefined,coverBlob:undefined});
     }
   }catch(e){}
   updateOfflineUi();
@@ -950,7 +985,7 @@ async function saveOfflineLyrics(id,res){
   }catch(e){}
 }
 function showOfflineState(title,msg,onRetry){
-  grid.innerHTML=`<div class="off-empty-box"><i class="fas fa-wifi-slash"></i>
+  grid.innerHTML=`<div class="off-empty-box">${OFF_WIFI_SVG}
     <div class="text-base font-semibold text-white">${esc(title||'No internet connection')}</div>
     <div class="text-sm text-gray-400 mt-1">${esc(msg||'Connect to the internet or play your saved offline songs.')}</div>
     <div class="off-empty-btns">
@@ -1087,10 +1122,12 @@ function coverColor(src){
 }
 /* SONG INFO */
 function updateSongInfo(t){
-  const img=pickLink(t.image,2)||pickLink(t.image,0);
+  const img=trackCoverSrc(t,2);
+  delete $('mp-img').dataset.offFb;
+  delete $('fp-art').dataset.offFb;
   $('mp-name').textContent=$('fp-name').textContent=t.name;
   $('mp-artist').textContent=$('fp-artist').textContent=t.primaryArtists;
-  $('mp-img').src=$('fp-art').src=img||$('mp-img').src;
+  $('mp-img').src=$('fp-art').src=img;
   $('fp-meta').textContent=[t.album,t.year,t.language].filter(Boolean).join(' • ');
   $('fp-bg').style.backgroundImage=img?`url("${img.replace(/["\\\n\r]/g,c=>encodeURIComponent(c))}")`:'none';
   coverColor(img);
@@ -1915,6 +1952,7 @@ async function downloadSong(track){
     let savedOffline=false;
     try{
       await offPut(savedRec);
+      if(coverBlob) setOfflineCover(sid,coverBlob);
       offlineMeta.set(sid,{...savedRec,audioBlob:undefined,coverBlob:undefined});
       savedOffline=true;
       updateOfflineUi();
@@ -2306,6 +2344,7 @@ function renderOfflineView(){
 }
 async function removeOfflineSong(id){
   try{ await offDel(id); }catch(e){}
+  setOfflineCover(id,null);
   offlineMeta.delete(String(id));
   updateOfflineUi();
   if(curView==='offline') renderOfflineView();
@@ -2322,6 +2361,7 @@ $('off-bar-btn').onclick=showOffline;
 $('off-clear-all').onclick=async()=>{
   if(!offlineMeta.size||!(await uiConfirm('Delete all saved offline songs?'))) return;
   try{ await offClear(); }catch(e){}
+  clearOfflineCovers();
   offlineMeta.clear();
   updateOfflineUi();
   if(curView==='offline') renderOfflineView();
