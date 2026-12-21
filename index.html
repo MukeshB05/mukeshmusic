@@ -170,7 +170,20 @@ a.avatar img{border-radius:100%;width:50px;height:50px;object-fit:cover;border:2
 #nr-bar::-webkit-scrollbar{display:none}
 #nr-bar.show{display:flex}
 #nr-bar .genre-tag{flex:none;margin:0;padding:.45rem 1rem}
-.view-title{grid-column:1/-1;font-weight:600;font-size:1.05rem;margin:.2rem 0}
+#apl-bar{display:none;flex-direction:column;gap:.55rem;margin-bottom:1rem}
+#apl-bar.show{display:flex}
+.apl-langs{display:flex;gap:.45rem;overflow-x:auto;padding:.15rem 0 .25rem;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.apl-langs::-webkit-scrollbar{display:none}
+.apl-langs .genre-tag{flex:none;margin:0;padding:.45rem 1rem}
+.apl-meta{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.apl-info{font-size:.82rem;color:#94a3b8;font-weight:600}
+.apl-actions{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+.apl-btn{background:#1e293b;border:1px solid #334155;color:#e2e8f0;padding:.34rem .75rem;border-radius:.55rem;font-size:.78rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:.35rem;transition:.2s}
+.apl-btn:hover{background:#334155;color:#fff}
+.apl-btn.primary{background:var(--primary);border-color:#6366f1;color:#fff}
+.apl-btn.primary:hover{background:#4338ca}
+.apl-btn:disabled{opacity:.6;cursor:default}
+.view-title{grid-column:1/-1;font-weight:600;font-size:1.05rem;margin:.2rem 0;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
 #dr-clear-recent{display:inline-block;margin:.9rem 0 0 .8rem;font-size:.75rem;color:#64748b}
 /* Spotify import panel */
 #spotify-panel{position:fixed;left:0;right:0;top:0;bottom:70px;z-index:52;background:#0f172a;transform:translateY(100%);visibility:hidden;transition:transform .3s,visibility .3s;overflow-y:auto}
@@ -239,6 +252,16 @@ a.avatar img{border-radius:100%;width:50px;height:50px;object-fit:cover;border:2
 
 <main class="container mx-auto px-4">
   <div id="nr-bar"></div>
+  <section id="apl-bar" aria-label="API Playlists">
+    <div class="apl-langs" id="apl-langs"></div>
+    <div class="apl-meta">
+      <span class="apl-info" id="apl-info"></span>
+      <div class="apl-actions">
+        <button type="button" class="apl-btn" id="apl-back" style="display:none"><i class="fas fa-arrow-left"></i>Back to Playlists</button>
+        <button type="button" class="apl-btn primary" id="apl-loadall" style="display:none"><i class="fas fa-layer-group"></i>Load All</button>
+      </div>
+    </div>
+  </section>
   <section id="genre-bar" aria-label="Language and Genres">
     <div class="gb-head">
       <label class="gb-lang-wrap" for="home-lang" title="Select home language">
@@ -427,6 +450,7 @@ a.avatar img{border-radius:100%;width:50px;height:50px;object-fit:cover;border:2
   <button class="dr-item" id="dr-home"><i class="fas fa-home"></i>Home</button>
   <button class="dr-item" id="dr-recent"><i class="fas fa-history"></i>Recently Played</button>
   <button class="dr-item" id="dr-new"><i class="fas fa-compact-disc"></i>New Releases</button>
+  <button class="dr-item" id="dr-api-playlists"><i class="fas fa-list-ul"></i>Playlists</button>
   <button class="dr-item" id="dr-liked"><i class="fas fa-heart"></i>Liked Songs</button>
   <button class="dr-item" id="dr-playlists"><i class="fas fa-layer-group"></i>Create Playlists</button>
   <button class="dr-item" id="dr-spotify"><i class="fab fa-spotify" style="color:#1db954"></i>Spotify Import</button>
@@ -711,12 +735,16 @@ $('gb-toggle').onclick=()=>{
 /* ---------- cards & lists ---------- */
 function createSongCard(t){
   const img=pickLink(t.image,2)||pickLink(t.image,0)||LOGO;
+  const sub=t.isPlaylist
+    ?(t.songCount?`${t.songCount} songs`:'Playlist')
+    :`${t.year?t.year+' - ':''}${t.isAlbum?'Album':formatTime(t.duration)}`;
+  const meta=t.isPlaylist?(t.primaryArtists||'API Playlist'):t.primaryArtists;
   return `<div class="song-card" data-id="${esc(t.id)}"><div class="image-container">
     <img src="${esc(img)}" class="w-full aspect-square object-cover" alt="${esc(t.name)}" loading="lazy">
-    <div class="play-overlay"><div class="play-button"><i class="fas fa-play"></i></div></div></div>
+    <div class="play-overlay"><div class="play-button"><i class="fas ${t.isPlaylist?'fa-list-ul':'fa-play'}"></i></div></div></div>
     <div class="p-3"><h3 class="font-medium truncate text-sm">${esc(t.name)}</h3>
-    <p class="text-xs text-gray-400 truncate">${esc(t.primaryArtists)}</p>
-    <p class="text-xs text-gray-500 mt-1">${esc(t.year)} - ${t.isAlbum?'Album':formatTime(t.duration)}</p></div></div>`;
+    <p class="text-xs text-gray-400 truncate">${esc(meta)}</p>
+    <p class="text-xs text-gray-500 mt-1">${esc(sub)}</p></div></div>`;
 }
 function rowHtml(t){
   const img=pickLink(t.image,1)||pickLink(t.image,0)||LOGO;
@@ -728,7 +756,9 @@ function register(arr){ arr.forEach(t=>{ results_objects[t.id]={track:t}; }); }
 grid.addEventListener('click',e=>{
   const c=e.target.closest('.song-card'); if(!c) return;
   const t=results_objects[c.dataset.id]&&results_objects[c.dataset.id].track;
-  if(t&&t.isAlbum) openAlbum(t); else PlayAudio(c.dataset.id);
+  if(t&&t.isPlaylist) openApiPlaylist(t);
+  else if(t&&t.isAlbum) openAlbum(t);
+  else PlayAudio(c.dataset.id);
 });
 [['album-list','album'],['sugg-list','sugg']].forEach(([id,key])=>{
   $(id).addEventListener('click',e=>{
@@ -1624,7 +1654,10 @@ async function doSaavnSearch(query,NotScroll,isMore){
 }
 loadMoreBtn.addEventListener('click',()=>{
   const old=loadMoreBtn.textContent; loadMoreBtn.textContent='Loading...'; loadMoreBtn.disabled=true;
-  doSaavnSearch(lastSearch,true,true).finally(()=>{ loadMoreBtn.textContent=old; loadMoreBtn.disabled=false; });
+  const job=(curView==='playlists'&&!aplViewingSongs)
+    ?loadApiPlaylists(aplLang,true)
+    :doSaavnSearch(lastSearch,true,true);
+  job.finally(()=>{ loadMoreBtn.textContent=old; loadMoreBtn.disabled=false; });
 });
 $('saavn-search-trigger').addEventListener('click',SaavnSearch);
 $('saavn-search-box').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); SaavnSearch(); } });
@@ -1700,8 +1733,10 @@ let curView='home';
 function setView(v){
   curView=v;
   $('nr-bar').classList.toggle('show',v==='new');
+  $('apl-bar').classList.toggle('show',v==='playlists');
   $('genre-bar').classList.toggle('hide',v!=='home');
-  if(v!=='home') loadMoreBtn.style.display='none';
+  if(v!=='playlists') aplLoadingAll=false;
+  if(v!=='home'&&v!=='playlists') loadMoreBtn.style.display='none';
 }
 /* show a list of songs/albums in the grid; only playable songs become the queue */
 function showList(arr,title){
@@ -1770,8 +1805,169 @@ async function openAlbum(t){
   if(!songs.length) return showError('Could not load songs for this album');
   showList(songs,t.name);
 }
+/* API Playlists: all playlists across languages with no arbitrary limit */
+const APL_PAGE_SIZE=40;
+let aplLang='tamil', aplPage=0, aplTotal=0, aplItems=[], aplSeen=new Set(), aplHasMore=false, aplViewingSongs=false, aplLoadingAll=false, aplFetching=false, aplEmptyStreak=0, aplToken=0;
+const aplLangs=$('apl-langs'), aplInfo=$('apl-info'), aplBack=$('apl-back'), aplLoadAll=$('apl-loadall');
+aplLangs.innerHTML=NR_LANGS.map(l=>`<button type="button" class="genre-tag" data-lang="${l.toLowerCase()}">${l}</button>`).join('');
+aplLangs.addEventListener('click',e=>{ const b=e.target.closest('[data-lang]'); if(b) loadApiPlaylists(b.dataset.lang,false); });
+function markAplLang(){ aplLangs.querySelectorAll('.genre-tag').forEach(b=>b.classList.toggle('on',b.dataset.lang===aplLang)); }
+function updateAplUi(){
+  const label=aplLang.charAt(0).toUpperCase()+aplLang.slice(1);
+  if(aplViewingSongs){
+    aplBack.style.display='inline-flex';
+    aplLoadAll.style.display='none';
+    loadMoreBtn.style.display='none';
+    return;
+  }
+  aplBack.style.display='none';
+  if(!aplItems.length) aplInfo.textContent=label+' Playlists';
+  else if(aplTotal>0) aplInfo.textContent=`${label} • Showing ${aplItems.length} of ${aplTotal} playlists`;
+  else aplInfo.textContent=`${label} • ${aplItems.length} playlists loaded`;
+  loadMoreBtn.style.display=aplHasMore&&!aplLoadingAll?'inline-block':'none';
+  if(aplHasMore||aplLoadingAll){
+    aplLoadAll.style.display='inline-flex';
+    aplLoadAll.innerHTML=aplLoadingAll?'<i class="fas fa-stop"></i>Stop':'<i class="fas fa-layer-group"></i>Load All';
+  }else{
+    aplLoadAll.style.display='none';
+  }
+}
+function normalizeApiPlaylist(p){
+  if(!p||typeof p!=='object'||p.id==null) return null;
+  return {
+    id:'apl_'+String(p.id),
+    aplId:String(p.id),
+    isPlaylist:true,
+    name:decode(p.name||p.title||'Playlist'),
+    primaryArtists:decode(p.subtitle||(p.language?p.language.charAt(0).toUpperCase()+p.language.slice(1)+' Playlist':'Playlist')),
+    songCount:Number(p.songCount||p.list_count||0)||0,
+    language:p.language||aplLang,
+    image:p.image||[],
+    downloadUrl:[]
+  };
+}
+function showApiPlaylists(){
+  closeDrawer(); closeFull(); closePanel(); closeTV(); closeSpotifyPanel();
+  viewLiked=false; markGenre(''); setView('playlists');
+  window.scrollTo({top:0,behavior:'smooth'});
+  loadApiPlaylists(aplLang,false);
+}
+function renderAplGrid(){
+  results_objects={};
+  register(aplItems);
+  grid.innerHTML=aplItems.map(createSongCard).join('');
+  markActive();
+}
+async function loadApiPlaylists(lang,isMore){
+  const safeLang=String(lang||'').toLowerCase();
+  if(!NR_ALLOWED.has(safeLang)) return;
+  if(isMore&&aplFetching) return;
+  if(!isMore){
+    aplLoadingAll=false; aplEmptyStreak=0;
+    aplLang=safeLang; aplPage=0; aplTotal=0; aplItems=[]; aplSeen=new Set(); aplHasMore=false; aplViewingSongs=false;
+    markAplLang(); lastSearch=''; loadMoreBtn.style.display='none'; aplBack.style.display='none'; aplLoadAll.style.display='none';
+    aplInfo.textContent=`Loading ${safeLang.charAt(0).toUpperCase()+safeLang.slice(1)} playlists...`;
+    showLoader();
+  }
+  const tok=isMore?aplToken:++aplToken;
+  const sTok=++searchToken;
+  const nextPage=aplPage+1;
+  aplFetching=true;
+  try{
+    const r=await fetch(`${API_BASE}/search/playlists?query=${encodeURIComponent(safeLang)}&page=${nextPage}&limit=${APL_PAGE_SIZE}`);
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const j=await r.json();
+    if(tok!==aplToken||sTok!==searchToken||curView!=='playlists') return;
+    const raw=pickResults(j);
+    const total=Number(j&&j.data&&j.data.total||j&&j.total||0)||0;
+    if(total>0) aplTotal=total;
+    const added=[];
+    for(const item of raw){
+      const pl=normalizeApiPlaylist(item);
+      if(!pl||aplSeen.has(pl.aplId)) continue;
+      aplSeen.add(pl.aplId);
+      aplItems.push(pl);
+      added.push(pl);
+    }
+    aplPage=nextPage;
+    aplEmptyStreak=added.length?0:aplEmptyStreak+1;
+    aplHasMore=raw.length>=APL_PAGE_SIZE&&(aplTotal===0||aplPage*APL_PAGE_SIZE<aplTotal)&&aplEmptyStreak<3;
+    if(!isMore){
+      if(!aplItems.length){ showError('No playlists found'); updateAplUi(); return; }
+      renderAplGrid();
+    }else if(added.length){
+      register(added);
+      grid.insertAdjacentHTML('beforeend',added.map(createSongCard).join(''));
+      markActive();
+    }
+    updateAplUi();
+  }catch(err){
+    if(tok!==aplToken||sTok!==searchToken) return;
+    aplLoadingAll=false;
+    if(isMore){ toast('Could not load more playlists: '+err.message); updateAplUi(); }
+    else{ aplInfo.textContent='Could not load playlists'; showError('Could not load playlists: '+err.message); }
+  }finally{
+    if(tok===aplToken) aplFetching=false;
+  }
+}
+aplLoadAll.addEventListener('click',async()=>{
+  if(aplLoadingAll){ aplLoadingAll=false; updateAplUi(); return; }
+  if(!aplHasMore||aplViewingSongs) return;
+  aplLoadingAll=true;
+  const tok=aplToken;
+  updateAplUi();
+  while(aplLoadingAll&&aplHasMore&&tok===aplToken&&curView==='playlists'&&!aplViewingSongs){
+    await loadApiPlaylists(aplLang,true);
+  }
+  if(tok===aplToken){ aplLoadingAll=false; updateAplUi(); }
+});
+aplBack.addEventListener('click',()=>{
+  if(!aplItems.length){ loadApiPlaylists(aplLang,false); return; }
+  ++searchToken;
+  aplViewingSongs=false;
+  renderAplGrid();
+  updateAplUi();
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+async function openApiPlaylist(pl){
+  if(!pl||!pl.aplId) return;
+  aplLoadingAll=false;
+  aplViewingSongs=true;
+  aplInfo.textContent=`Loading "${pl.name}"...`;
+  updateAplUi();
+  const tok=++searchToken;
+  const pid=encodeURIComponent(pl.aplId);
+  showLoader();
+  const songs=[], seenIds=new Set();
+  try{
+    for(let page=1;;page++){
+      const r=await fetch(`${API_BASE}/playlists?id=${pid}&page=${page}&limit=100`);
+      if(!r.ok) break;
+      const j=await r.json();
+      if(tok!==searchToken) return;
+      const arr=j&&j.data&&Array.isArray(j.data.songs)?j.data.songs:pickResults(j);
+      if(!arr.length) break;
+      let added=0;
+      for(const raw of arr){
+        const n=normalize(raw);
+        if(!n||!n.id||seenIds.has(String(n.id))||!pickLink(n.downloadUrl,0)) continue;
+        seenIds.add(String(n.id));
+        songs.push(n);
+        added++;
+      }
+      if(!added||arr.length<50) break;
+    }
+    if(tok!==searchToken) return;
+    if(!songs.length){ aplInfo.textContent=pl.name; showError('No playable songs found in this playlist'); return; }
+    aplInfo.textContent=`${pl.name} • ${songs.length} songs`;
+    showList(songs,pl.name);
+  }catch(err){
+    if(tok===searchToken){ aplInfo.textContent=pl.name; showError('Could not load playlist: '+err.message); }
+  }
+}
 $('dr-recent').onclick=showRecent;
 $('dr-new').onclick=showNew;
+$('dr-api-playlists').onclick=showApiPlaylists;
 $('dr-clear-recent').onclick=async e=>{
   e.preventDefault(); if(!(await uiConfirm('Clear recently played?'))) return;
   recent=[]; try{ localStorage.removeItem(RKEY); }catch(_){}
