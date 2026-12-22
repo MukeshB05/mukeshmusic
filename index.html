@@ -6,7 +6,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#062a66">
 <title>MUKESH MUSIC 4U - Dreamly Network</title>
 <meta name="description" content="MUKESH MUSIC 4U is an online ad free music player">
@@ -298,6 +298,105 @@ a.avatar img{border-radius:100%;width:50px;height:50px;object-fit:cover;border:2
 @keyframes splUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes splLoad{to{width:100%}}
 @media(prefers-reduced-motion:reduce){.spl-logo-wrap,.spl-title,.spl-bar,.spl-foot,.spl-bar-fill{animation:none}.spl-bar-fill{width:100%}#splash{transition-duration:.15s}}
+/* responsive layout & safe areas: mobile, tablet, laptop, PC, Smart TV */
+:root{--hdr-h:120px;--mp-h:70px}
+html{max-width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%}
+body{max-width:100%;overflow-x:hidden;padding-top:calc(var(--hdr-h) + 10px);padding-bottom:calc(var(--mp-h) + 22px + env(safe-area-inset-bottom,0px))}
+.fixed-header{padding-top:env(safe-area-inset-top,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+#mini-player{padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+#offline-bar{bottom:calc(var(--mp-h) + env(safe-area-inset-bottom,0px))}
+#pl-panel,#spotify-panel,#tv-panel{top:env(safe-area-inset-top,0px);bottom:calc(var(--mp-h) + env(safe-area-inset-bottom,0px))}
+#full-player{padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(1rem + env(safe-area-inset-bottom,0px))}
+#drawer{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.hdr-logo{height:2rem;width:auto;max-width:100%;object-fit:contain;flex-shrink:1;min-width:0}
+#saavn-search-box{padding-right:5.2rem}
+.song-card:focus-visible,.row:focus-visible,.sp-item:focus-visible,.sp-trow:focus-visible,button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #818cf8;outline-offset:2px}
+/* Mobile (<=639px) */
+@media(max-width:639px){
+  .song-grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:.6rem}
+  .lv-box{padding:.24rem .52rem;font-size:.74rem;gap:.3rem}
+  .tv-btn{padding:.34rem .58rem;font-size:.75rem}
+  a.avatar{bottom:calc(var(--mp-h) + 14px + env(safe-area-inset-bottom,0px))}
+  a.avatar img{width:44px;height:44px}
+  @keyframes slide{from{right:-100px;transform:rotate(360deg);opacity:0}to{right:14px;transform:rotate(0);opacity:1}}
+  #offline-bar{flex-wrap:wrap;padding:.45rem .75rem;font-size:.76rem;gap:.4rem}
+  #full-player .max-w-lg{padding-left:1rem;padding-right:1rem}
+  .gb-head{gap:.45rem}
+  .gb-title{font-size:.74rem}
+}
+@media(max-width:420px){
+  .hdr-logo{height:1.6rem}
+  #menu-btn{margin-right:.45rem;font-size:1.15rem}
+  #mini-player .container{padding:.45rem .65rem;gap:.42rem}
+  #mini-player .cbtn{width:34px;height:34px;font-size:.82rem}
+  #mp-expand{display:none}
+  #mp-img{width:40px;height:40px}
+  .tv-btn span{display:none}
+  #saavn-bitrate{font-size:12px;padding:6px 4px}
+  #saavn-search-trigger{padding:.35rem .6rem;font-size:.75rem}
+  #saavn-search-box{padding-right:4.4rem}
+}
+@media(max-height:560px) and (orientation:landscape){
+  #fp-art{width:min(44vh,240px)}
+  #lyrics-box{height:min(48vh,260px)}
+  .spl-logo{max-height:46vh}
+}
+/* Tablet (640px–1023px) */
+@media(min-width:640px){
+  .song-grid{grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:.85rem}
+  #full-player .max-w-lg{max-width:38rem}
+  #fp-art{width:min(62vw,340px)}
+  .pl-wrap{max-width:46rem}
+  .sp-wrap{max-width:52rem}
+}
+/* Laptop (1024px–1439px) */
+@media(min-width:1024px){
+  .song-grid{grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:1rem}
+  .hdr-logo{height:2.2rem}
+  #full-player .max-w-lg{max-width:44rem}
+  #fp-art{width:360px}
+  #lyrics-box{height:min(54vh,420px)}
+  .pl-wrap{max-width:50rem}
+  .sp-wrap{max-width:58rem}
+  #drawer{width:300px}
+  a.avatar img{width:54px;height:54px}
+}
+/* PC / Wide Desktop (1440px–1919px) */
+@media(min-width:1440px){
+  header .container,main.container,#mini-player .container{max-width:1520px;padding-left:2rem;padding-right:2rem}
+  .song-grid{grid-template-columns:repeat(auto-fill,minmax(186px,1fr));gap:1.15rem}
+  .hdr-logo{height:2.4rem}
+  .pl-wrap{max-width:56rem}
+  .sp-wrap{max-width:66rem}
+  #full-player .max-w-lg{max-width:48rem}
+  #fp-art{width:380px}
+  .fp-big{width:70px;height:70px;font-size:1.55rem}
+  .cbtn{width:42px;height:42px}
+}
+/* Smart TV / 4K / 10-foot viewing (>=1920px) */
+@media(min-width:1920px){
+  html{font-size:19px}
+  header .container,main.container,#mini-player .container{max-width:92vw;padding-left:3vw;padding-right:3vw}
+  .song-grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1.35rem}
+  .hdr-logo{height:2.7rem}
+  .lv-box,.tv-btn,.g-chip,.gb-lang-select,.gb-toggle{font-size:.92rem}
+  #saavn-search-box{padding:.7rem 6.2rem .7rem 1rem;font-size:.95rem}
+  #saavn-search-trigger{padding:.48rem 1rem;font-size:.9rem}
+  #saavn-bitrate{font-size:.9rem;padding:.58rem .7rem}
+  .song-card:hover,.song-card:focus-visible{transform:translateY(-6px) scale(1.02)}
+  .song-card h3{font-size:.95rem}
+  .pl-wrap{max-width:68rem}
+  .sp-wrap{max-width:78rem}
+  #full-player .max-w-lg{max-width:54rem}
+  #fp-art{width:420px}
+  #mini-player .cbtn{width:48px;height:48px;font-size:1.1rem}
+  .fp-big{width:78px;height:78px;font-size:1.75rem}
+  .cbtn{width:48px;height:48px}
+  #drawer{width:360px}
+  .dr-item{padding:1.05rem 1.4rem;font-size:1rem}
+  a.avatar{bottom:calc(var(--mp-h) + 28px)}
+  a.avatar img{width:64px;height:64px}
+}
 </style>
 </head>
 <body>
@@ -327,7 +426,7 @@ a.avatar img{border-radius:100%;width:50px;height:50px;object-fit:cover;border:2
     <div class="flex items-center">
       <div class="flex items-center" style="flex:1;min-width:0">
         <button id="menu-btn" aria-label="Menu"><i class="fas fa-bars"></i></button>
-        <img class="h-8 w-auto" src="https://i.ibb.co/kgqH4rG6/Mukesh-Music4-U.png" alt="Mukesh Music 4U">
+        <img class="hdr-logo" src="https://i.ibb.co/kgqH4rG6/Mukesh-Music4-U.png" alt="Mukesh Music 4U">
       </div>
       <div class="lv-box" title="People listening now"><span class="lv-dot"></span><i class="fas fa-eye"></i><span id="lv-count">1</span></div>
       <div style="flex:1;display:flex;justify-content:flex-end">
@@ -891,7 +990,7 @@ function createSongCard(t){
   const meta=t.isPlaylist?(t.primaryArtists||'API Playlist'):t.primaryArtists;
   const badge=savedOff?`<span class="off-badge">${OFF_CHECK_SVG}OFFLINE</span>`:'';
   const rmBtn=(curView==='offline'&&savedOff)?`<button type="button" class="off-rm" data-off-rm="${esc(t.id)}" aria-label="Remove offline copy"><i class="fas fa-trash"></i></button>`:'';
-  return `<div class="song-card" data-id="${esc(t.id)}"><div class="image-container">${badge}${rmBtn}
+  return `<div class="song-card" data-id="${esc(t.id)}" tabindex="0" role="button" aria-label="${esc(t.name)}"><div class="image-container">${badge}${rmBtn}
     <img src="${esc(img)}" class="w-full aspect-square object-cover" alt="${esc(t.name)}" loading="lazy" data-fb-logo="1">
     <div class="play-overlay"><div class="play-button"><i class="fas ${t.isPlaylist?'fa-list-ul':'fa-play'}"></i></div></div></div>
     <div class="p-3"><h3 class="font-medium truncate text-sm">${esc(t.name)}</h3>
@@ -920,6 +1019,27 @@ grid.addEventListener('click',async e=>{
   else if(t&&t.isAlbum) openAlbum(t);
   else PlayAudio(c.dataset.id);
 });
+grid.addEventListener('keydown',e=>{
+  if((e.key!=='Enter'&&e.key!==' ')||e.target.closest('button,a')) return;
+  const c=e.target.closest('.song-card'); if(!c) return;
+  e.preventDefault(); c.click();
+});
+// Keep fixed header & mini-player offsets exact across all devices, zoom levels & orientations
+(function(){
+  const hdr=document.querySelector('.fixed-header'), mp=$('mini-player');
+  const sync=()=>{
+    if(hdr) document.documentElement.style.setProperty('--hdr-h',Math.ceil(hdr.getBoundingClientRect().height)+'px');
+    if(mp) document.documentElement.style.setProperty('--mp-h',Math.ceil(mp.getBoundingClientRect().height)+'px');
+  };
+  sync();
+  window.addEventListener('resize',sync,{passive:true});
+  window.addEventListener('orientationchange',()=>setTimeout(sync,120),{passive:true});
+  if(typeof ResizeObserver!=='undefined'){
+    const ro=new ResizeObserver(sync);
+    if(hdr) ro.observe(hdr);
+    if(mp) ro.observe(mp);
+  }
+})();
 [['album-list','album'],['sugg-list','sugg']].forEach(([id,key])=>{
   $(id).addEventListener('click',e=>{
     const r=e.target.closest('.row'); if(!r) return;
