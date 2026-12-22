@@ -427,15 +427,34 @@ app.put('/api/festivals', requireAdmin, async (req, res) => {
 
 app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found.' }));
 
-app.use(express.static(__dirname, { index: 'index.html', dotfiles: 'ignore' }));
+const DIST_DIR = path.join(__dirname, 'dist');
+const DIST_INDEX = path.join(DIST_DIR, 'index.html');
 
-app.use((req, res, next) => {
-  if (req.method === 'GET' && !path.extname(req.path)) {
-    return res.sendFile(INDEX_FILE);
+async function startServer() {
+  const { existsSync } = await import('node:fs');
+  if (existsSync(DIST_INDEX) && process.env.VITE_DEV !== '1') {
+    app.use(express.static(DIST_DIR, { index: 'index.html', dotfiles: 'ignore' }));
+    app.use((req, res, next) => {
+      if (req.method === 'GET' && !path.extname(req.path)) {
+        return res.sendFile(DIST_INDEX);
+      }
+      return next();
+    });
+  } else {
+    const { createServer: createViteServer } = await import('vite');
+    const vite = await createViteServer({
+      server: { middlewareMode: true, hmr: false },
+      appType: 'spa',
+    });
+    app.use(vite.middlewares);
   }
-  return next();
-});
 
-app.listen(PORT, HOST, () => {
-  console.log(`Server listening on http://${HOST}:${PORT}`);
+  app.listen(PORT, HOST, () => {
+    console.log(`Server listening on http://${HOST}:${PORT}`);
+  });
+}
+
+startServer().catch((err) => {
+  console.error('Failed to start server:', err);
+  process.exit(1);
 });

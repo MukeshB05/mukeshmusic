@@ -1,0 +1,33 @@
+{
+  "id": "/",
+  "name": "MUKESH MUSIC 4U",
+  "short_name": "MukeshMusic",
+  "description": "MUKESH MUSIC 4U is an online and offline music player",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#062a66",
+  "background_color": "#070d1c",
+  "categories": ["music", "entertainment"],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "/image/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/image/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/image/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
