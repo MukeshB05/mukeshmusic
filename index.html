@@ -232,6 +232,11 @@ a.avatar img{border-radius:100%;width:50px;height:50px;object-fit:cover;border:2
 .sp-item.active{background:#0f172a}
 .sp-item img{width:48px;height:48px;border-radius:.4rem;object-fit:cover;flex:none;background:#334155}
 .sp-empty{padding:.6rem 1rem;border-top:1px solid #334155}
+#sp-mobile-note{display:none;margin-top:.75rem;padding:.65rem .8rem;background:#172033;border:1px solid #334155;border-left:3px solid #f59e0b;border-radius:.6rem;color:#cbd5e1;font-size:.8rem;line-height:1.45}
+#sp-mobile-note.show{display:block}
+#sp-mobile-note strong{color:#fde68a}
+#sp-mobile-note .sp-note-act{display:inline-flex;align-items:center;gap:.35rem;margin-top:.5rem;background:#1db954;color:#07130b;border-radius:.45rem;padding:.35rem .7rem;font-size:.76rem;font-weight:700;text-decoration:none}
+#sp-mobile-note .sp-note-act.hidden{display:none}
 /* live tv panel */
 #tv-panel{position:fixed;left:0;right:0;top:0;bottom:70px;z-index:52;background:#000;display:flex;flex-direction:column;transform:translateY(100%);visibility:hidden;transition:transform .3s,visibility .3s}
 #tv-panel.open{transform:none;visibility:visible}
@@ -412,6 +417,10 @@ a.avatar img{border-radius:100%;width:50px;height:50px;object-fit:cover;border:2
       <button class="sp-btn sec" id="spotify-disconnect" style="display:none">Disconnect</button>
     </div>
     <p id="spotify-status" class="sp-muted mt-3" role="status" aria-live="polite">Connect Spotify (Premium) to play inside this page.</p>
+    <div id="sp-mobile-note" role="note">
+      <strong>Mobile browser tip:</strong> Websites cannot turn on Desktop mode automatically. For in-page Spotify playback, enable <strong>Menu (⋮) → Desktop site</strong> (then connect again), or open the song directly in the Spotify app.
+      <div><a id="sp-open-app" class="sp-note-act hidden" href="https://open.spotify.com" target="_blank" rel="noopener noreferrer"><i class="fab fa-spotify"></i> Open in Spotify</a></div>
+    </div>
     <div id="sp-player">
       <div class="sp-np"><img id="sp-img" src="https://i.ibb.co/FbWXTx0t/Mukesh-Music4-U.jpg" alt=""><div class="min-w-0 flex-1"><div id="sp-title" class="text-sm font-semibold truncate"></div><div id="sp-artist" class="sp-muted truncate"></div></div></div>
       <input type="range" id="sp-seek" min="0" max="100" step="0.1" value="0" aria-label="Seek">
@@ -2582,15 +2591,34 @@ const SP_REDIRECT=location.pathname==='/'?location.origin:(location.origin+locat
 const SP_SCOPES='streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state playlist-read-private playlist-read-collaborative';
 const SP_TOK='mm4u_spotify_token_v1', SP_KEY='mm4u_spotify_imports_v1';
 const SP_TYPES=[['track','Tracks','fa-music'],['album','Albums','fa-compact-disc'],['playlist','Playlists','fa-list'],['artist','Artists','fa-user']];
-let spPlayer=null, spDevice=null, spReady=null, spState=null, spPlaying=null, spCur=false, spSeeking=false, spTrack=null, spCtx=false, spLastId='', spMemToken=null;
+let spPlayer=null, spDevice=null, spReady=null, spState=null, spPlaying=null, spCur=false, spSeeking=false, spTrack=null, spCtx=false, spLastId='', spMemToken=null, spAuthReturn=false;
 
 const spConnected=()=>!!(spMemToken&&spMemToken.access_token);
+const spIsMobile=()=>/android|iphone|ipod|ipad|mobile/i.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const spWebUrl=(type,id)=>`https://open.spotify.com/${encodeURIComponent(type)}/${encodeURIComponent(id)}`;
+function spMobileNote(show,openUrl){
+  const box=$('sp-mobile-note'), link=$('sp-open-app');
+  if(!box) return;
+  box.classList.toggle('show',!!show);
+  if(link){
+    const u=safeUrl(openUrl||'');
+    if(u){ link.href=u; link.classList.remove('hidden'); }
+    else{ link.href='https://open.spotify.com'; link.classList.add('hidden'); }
+  }
+}
+function spResetPlayer(){
+  if(spPlayer){ try{ spPlayer.disconnect(); }catch(e){} }
+  spPlayer=null; spDevice=null; spReady=null; spState=null; spPlaying=null; spCur=false; spTrack=null; spLastId=''; spCtx=false;
+  $('sp-player').classList.remove('show');
+}
 function spClearToken(){ spMemToken=null; try{ localStorage.removeItem(SP_TOK); sessionStorage.removeItem(SP_TOK); }catch(e){} }
 function spStatus(m,err){ const el=$('spotify-status'); el.textContent=m; el.style.color=err?'#fca5a5':'#94a3b8'; }
 function spUI(){
   const c=spConnected();
   $('spotify-connect').style.display=c?'none':'inline-block';
   $('spotify-disconnect').style.display=c?'inline-block':'none';
+  if(spIsMobile()&&!spDevice) spMobileNote(true,'');
+  else if(!spIsMobile()&&!c) spMobileNote(false,'');
 }
 const spRand=(n=32)=>{ const a=new Uint8Array(n); crypto.getRandomValues(a); return btoa(String.fromCharCode(...a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); };
 async function spChallenge(v){
@@ -2600,6 +2628,7 @@ async function spChallenge(v){
 /* ---- login (OAuth PKCE; access token held in JS memory only) ---- */
 async function spConnect(){
   try{
+    if(!isAppOnline()){ spStatus('No internet connection. Reconnect to sign in to Spotify.',true); toast('No internet connection'); return; }
     if(!crypto||!crypto.subtle){ spStatus('Use an up-to-date browser over HTTPS.',true); return; }
     const verifier=spRand(64), state=spRand(16), challenge=await spChallenge(verifier);
     sessionStorage.setItem('mm4u_sp_verifier',verifier); sessionStorage.setItem('mm4u_sp_state',state);
@@ -2610,6 +2639,7 @@ async function spConnect(){
 async function spFinishAuth(){
   const q=new URLSearchParams(location.search), code=q.get('code'), st=q.get('state'), err=q.get('error');
   if(!code&&!err) return;
+  spAuthReturn=true;
   try{ history.replaceState({},document.title,location.pathname+location.hash); }catch(e){}
   const exp=sessionStorage.getItem('mm4u_sp_state'), ver=sessionStorage.getItem('mm4u_sp_verifier');
   sessionStorage.removeItem('mm4u_sp_state'); sessionStorage.removeItem('mm4u_sp_verifier');
@@ -2622,7 +2652,13 @@ async function spFinishAuth(){
     const d=await r.json(); if(!r.ok) throw new Error(d.error_description||d.error||'Token exchange failed');
     spMemToken={...d,expires_at:Date.now()+(Number(d.expires_in)||3600)*1000};
     spUI(); spStatus('Spotify connected for this session. Import a link, then tap Play.');
-    spInit().catch(e=>spStatus(e.message,true));
+    spInit().then(()=>spMobileNote(false,'')).catch(e=>{
+      const msg=String(e&&e.message||'Could not start Spotify player.');
+      if(!/premium|login|session expired|connect again|not reachable|no internet|offline/i.test(msg)&&(spIsMobile()||/eme|keysystem|initializ|browser|support/i.test(msg))){
+        spMobileNote(true,'');
+        spStatus('Spotify connected. In-page playback needs a desktop browser or Desktop site mode; you can also open items in the Spotify app.',false);
+      }else spStatus(msg,true);
+    });
   }catch(e){ spStatus('Spotify connection failed: '+e.message,true); }
 }
 let spRefreshing=null;
@@ -2661,18 +2697,19 @@ function spInit(){
   spReady=new Promise((res,rej)=>{
     let settled=false;
     const timer=setTimeout(()=>fail(new Error('Spotify player timed out. Try again.')),15000);
-    const okDone=v=>{ if(!settled){ settled=true; clearTimeout(timer); res(v); } };
-    const fail=e=>{ if(!settled){ settled=true; clearTimeout(timer); rej(e); } };
+    const okDone=v=>{ if(!settled){ settled=true; clearTimeout(timer); spMobileNote(false,''); res(v); } };
+    const fail=e=>{ if(!settled){ settled=true; clearTimeout(timer); if(spPlayer){ try{ spPlayer.disconnect(); }catch(_){} spPlayer=null; spDevice=null; } rej(e); } };
     const build=()=>{
       const p=new Spotify.Player({name:'Mukesh Music 4U',getOAuthToken:cb=>spToken().then(cb).catch(()=>{}),volume:1});
       p.addListener('ready',({device_id})=>{ spDevice=device_id; okDone(p); });
       p.addListener('not_ready',()=>{ spDevice=null; });
-      p.addListener('initialization_error',e=>fail(new Error(e.message)));
-      p.addListener('authentication_error',()=>fail(new Error('Spotify login problem. Connect again.')));
+      p.addListener('initialization_error',e=>fail(new Error(e&&e.message||'Browser does not support in-page Spotify playback.')));
+      p.addListener('authentication_error',()=>{ spClearToken(); spUI(); fail(new Error('Spotify login problem. Connect again.')); });
       p.addListener('account_error',()=>fail(new Error('Spotify Premium is required to play inside this page.')));
-      p.addListener('playback_error',e=>spStatus(e.message,true));
+      p.addListener('autoplay_failed',()=>spStatus('Tap Play again to start Spotify audio in this browser.',true));
+      p.addListener('playback_error',e=>spStatus((e&&e.message)||'Spotify playback error.',true));
       p.addListener('player_state_changed',spOnState);
-      p.connect().then(ok=>{ if(!ok) fail(new Error('Could not start the Spotify player.')); });
+      p.connect().then(ok=>{ if(!ok) fail(new Error('Could not start the Spotify player.')); }).catch(e=>fail(e||new Error('Could not start the Spotify player.')));
       spPlayer=p;
     };
     if(window.Spotify) build();
@@ -2730,19 +2767,43 @@ setInterval(spShowPos,500);
 function spPause(){ if(spPlayer&&spState&&!spState.paused) spPlayer.pause().catch(()=>{}); }
 async function spStart(body,ctx,item){
   if(!spConnected()){ spStatus('Connect Spotify (Premium) to play this song.',true); toast('Connect Spotify first'); return; }
+  const openUrl=item?spWebUrl(item.type,item.id):(body&&body.uris&&body.uris[0]?spWebUrl('track',String(body.uris[0]).split(':').pop()):'');
   if(spPlayer&&spPlayer.activateElement) spPlayer.activateElement();   // must run inside the tap (mobile browsers)
   ['mp-play','fp-play','sp-play'].forEach(i=>icon($(i),'fas fa-spinner fa-spin'));   // loading spinner
   try{
     spStatus('Starting Spotify…');
     await spInit();
+    if(!spDevice) throw new Error('Spotify player device is not ready yet. Try again.');
     if($('tv-panel').classList.contains('open')) closeTV();
     audio.pause(); spCur=true; spCtx=ctx; spLastId=''; spPlaying=item?{id:item.id,type:item.type}:null;
     const go=()=>spApi('me/player/play?device_id='+encodeURIComponent(spDevice),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     try{ await go(); }catch(e){ await new Promise(r=>setTimeout(r,900)); await go(); }   // device can need a moment after ready
+    spMobileNote(false,'');
     spRender(); spStatus('Playing inside this page.');
   }catch(e){
     spCur=false; setIsPlaying(false); icon($('sp-play'),'fas fa-play');
-    spStatus(e.message,true); toast(e.message);
+    const msg=String(e&&e.message||'Could not play Spotify.');
+    const sdkBlocked=!/premium|login|session expired|connect again|not reachable|no internet|offline/i.test(msg)&&(spIsMobile()||/eme|keysystem|initializ|browser|support/i.test(msg));
+    if(sdkBlocked){
+      // Fall back to an active Spotify Connect device (e.g. Spotify mobile/desktop app)
+      try{
+        const dv=await spApi('me/player/devices');
+        const devs=Array.isArray(dv&&dv.devices)?dv.devices:[];
+        const target=devs.find(d=>d&&d.is_active)||devs[0];
+        if(target&&target.id){
+          await spApi('me/player/play?device_id='+encodeURIComponent(target.id),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+          spPlaying=item?{id:item.id,type:item.type}:null; spRender();
+          spStatus('Playing on your Spotify device: '+(target.name||'Spotify')+'.');
+          toast('Playing on '+(target.name||'Spotify'));
+          return;
+        }
+      }catch(_){}
+      spMobileNote(true,openUrl);
+      spStatus('In-page playback needs Desktop site mode on this phone browser. Open in Spotify app instead, or turn on Desktop site.',true);
+      toast('Use Desktop site or Open in Spotify');
+      return;
+    }
+    spStatus(msg,true); toast(msg);
   }
 }
 function spPlay(item){ return spStart(item.type==='track'?{uris:['spotify:track:'+item.id]}:{context_uri:`spotify:${item.type}:${item.id}`},true,item); }
@@ -2802,6 +2863,7 @@ function spRender(){
         <img src="${esc(img)}" alt="" loading="lazy">
         <div class="min-w-0 flex-1"><div class="text-sm truncate">${esc(x.name||('Spotify '+x.type))}</div><div class="sp-muted truncate">${esc(x.sub||label.slice(0,-1))}</div></div>
         <button class="pl-ic" data-sp-play aria-label="Play"><i class="fas fa-play"></i></button>
+        <a class="pl-ic" href="${esc(spWebUrl(x.type,x.id))}" target="_blank" rel="noopener noreferrer" aria-label="Open in Spotify" title="Open in Spotify"><i class="fab fa-spotify" style="color:#1db954"></i></a>
         ${type==='track'?'<button class="pl-ic" data-sp-dl aria-label="Download"><i class="fas fa-download"></i></button>':''}
         <button class="pl-ic" data-sp-rm aria-label="Remove"><i class="fas fa-trash"></i></button></div>`;
     }).join(''):`<div class="sp-muted sp-empty">No ${label.toLowerCase()} saved yet.</div>`;
@@ -2826,7 +2888,13 @@ async function importSpotify(){
 function openSpotifyPanel(){
   closeDrawer(); closeFull(); closePanel(); closeTV();
   $('spotify-panel').classList.add('open'); syncScroll(); spUI(); spRender();
-  if(spConnected()) spInit().catch(e=>spStatus(e.message,true));
+  if(spConnected()) spInit().then(()=>spMobileNote(false,'')).catch(e=>{
+    const msg=String(e&&e.message||'Could not start Spotify player.');
+    if(!/premium|login|session expired|connect again|not reachable|no internet|offline/i.test(msg)&&(spIsMobile()||/eme|keysystem|initializ|browser|support/i.test(msg))){
+      spMobileNote(true,'');
+      spStatus('Spotify connected. For in-page playback on a phone, switch to Desktop site mode or open items in the Spotify app.',false);
+    }else spStatus(msg,true);
+  });
 }
 function closeSpotifyPanel(){ $('spotify-panel').classList.remove('open'); syncScroll(); }   // music keeps playing
 $('dr-spotify').addEventListener('click',openSpotifyPanel);
@@ -2835,12 +2903,12 @@ $('spotify-import').addEventListener('click',importSpotify);
 $('spotify-url').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); importSpotify(); } });
 $('spotify-connect').addEventListener('click',spConnect);
 $('spotify-disconnect').addEventListener('click',()=>{
-  if(spPlayer){ try{ spPlayer.disconnect(); }catch(e){} }
-  spPlayer=null; spDevice=null; spReady=null; spState=null; spPlaying=null; spCur=false; spTrack=null; spLastId=''; spCtx=false;
-  spClearToken(); $('sp-player').classList.remove('show');
+  spResetPlayer();
+  spClearToken();
   spUI(); spRender(); spStatus('Disconnected. Saved imports stay on this device.');
 });
 $('spotify-saved').addEventListener('click',e=>{
+  if(e.target.closest('a')) return;
   const row=e.target.closest('.sp-item'); if(!row) return;
   const id=row.dataset.spId, type=row.dataset.spType, item=spItems().find(x=>x.id===id&&x.type===type); if(!item) return;
   if(e.target.closest('[data-sp-dl]')){ const art=(item.sub&&!/^(Track|Album|Playlist|Artist)$/i.test(item.sub))?item.sub:''; downloadSpotifyMatch(item.name,art); }
@@ -2915,7 +2983,7 @@ lvBeat(); setInterval(lvBeat,20000);
   splash.addEventListener('click',e=>{ if(!e.target.closest('a')) closeSplash(); });
   const q=new URLSearchParams(location.search);
   const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(q.has('code')||q.has('error')) closeSplash();
+  if(spAuthReturn||q.has('code')||q.has('error')) closeSplash();
   else timer=setTimeout(closeSplash,reduced?900:3600);
 })();
 </script>
