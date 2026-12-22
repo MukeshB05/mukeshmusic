@@ -698,7 +698,7 @@ body{max-width:100%;overflow-x:hidden;padding-top:calc(var(--hdr-h) + 10px);padd
       </form>
 
       <div id="adm-static-msg" style="display:none;text-align:center" class="adm-note">
-        Admin login is verified on the server — no password is stored inside browser code. When hosting on a static host (like Cloudflare Pages), connect a backend endpoint or Pages Functions with <code>ADMIN_USERNAME</code> and <code>ADMIN_PASSWORD</code> secrets to unlock editing. Built-in automatic festival greetings continue working for all visitors.
+        Admin login is verified on the server — no password is stored inside browser code. On Cloudflare Pages, make sure the <code>/functions</code> folder is deployed with an <code>ADMIN_KV</code> namespace binding and optional <code>ADMIN_USERNAME</code> / <code>ADMIN_PASSWORD</code> secrets, then redeploy. Built-in automatic festival greetings continue working for all visitors.
       </div>
       <div id="adm-gate-err" class="adm-err" role="alert"></div>
     </div>
@@ -3969,6 +3969,18 @@ async function admCheckAccess(){
     const r=await admApi('/api/admin/status');
     if(!r.ok) throw new Error('STATUS_FAIL');
     adminEnvManaged=Boolean(r.data.envManaged);
+    if(r.data.kvBound===false){
+      adminToken=''; adminUser='';
+      $('adm-body').style.display='none';
+      $('adm-gate').style.display='block';
+      $('adm-login-form').style.display='none';
+      $('adm-setup-form').style.display='none';
+      $('adm-static-msg').style.display='none';
+      $('adm-gate-title').textContent='ADMIN_KV Binding Needed';
+      $('adm-gate-sub').textContent='The /functions backend is live, but the ADMIN_KV namespace binding is missing.';
+      admErr('adm-gate-err','In Cloudflare Pages: Settings → Functions → KV namespace bindings → add binding name ADMIN_KV, then redeploy.');
+      return;
+    }
     if(r.data.authenticated&&adminToken){
       adminUser=r.data.username||adminUser;
       admShowWorkspace();

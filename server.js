@@ -29,6 +29,7 @@ const BLOCKED_FILES = new Set([
   '/metadata.json',
   '/_headers',
   '/_redirects',
+  '/_routes.json',
   '/.env',
   '/.env.example',
 ]);
@@ -246,6 +247,8 @@ app.use((req, res, next) => {
     normalized.startsWith('/node_modules/') ||
     normalized === '/data' ||
     normalized.startsWith('/data/') ||
+    normalized === '/functions' ||
+    normalized.startsWith('/functions/') ||
     normalized.split('/').some((seg) => seg.startsWith('.') && seg !== '')
   ) {
     return res.status(404).end();
@@ -267,6 +270,7 @@ app.get('/api/admin/status', async (req, res) => {
   return res.json({
     configured: envManaged || Boolean(stored),
     envManaged,
+    kvBound: true,
     authenticated: Boolean(session),
     username: session ? session.username : null,
   });
