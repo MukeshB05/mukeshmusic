@@ -1,8 +1,9 @@
-const CACHE_NAME = 'mm4u-shell-v8';
+const CACHE_NAME = 'mm4u-shell-v10';
 const APP_SHELL = [
   '/',
   '/manifest.json',
   '/favicon.ico',
+  '/image/MukeshMusic4USplash.gif',
   '/image/MukeshMusic4ULogoReveal.gif',
   '/image/dreamly5tv.png',
   '/image/MukeshB.png',

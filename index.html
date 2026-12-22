@@ -273,16 +273,16 @@ a.avatar img{border-radius:100%;width:50px;height:50px;object-fit:cover;border:2
 #mm-modal-in{width:100%;margin-top:.75rem;display:none}
 #mm-modal-btns{display:flex;justify-content:flex-end;gap:.5rem;margin-top:1rem}
 /* splash screen */
-#splash{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:2rem 1.25rem calc(1.75rem + env(safe-area-inset-bottom,0px));background:radial-gradient(circle at 50% 35%,#10326e 0%,#061b42 48%,#070d1c 100%);color:#f8fafc;text-align:center;transition:opacity .5s ease,visibility .5s ease}
+#splash{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:1.5rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom,0px));background:radial-gradient(circle at 50% 42%,#1a060b 0%,#050507 58%,#000000 100%);color:#f8fafc;text-align:center;transition:opacity .5s ease,visibility .5s ease}
 #splash.hide{opacity:0;visibility:hidden;pointer-events:none}
 .sp-skip{align-self:flex-end;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#cbd5e1;padding:.32rem .85rem;border-radius:999px;font-size:.78rem;font-weight:600;cursor:pointer;transition:background .2s,color .2s}
 .sp-skip:hover{background:rgba(255,255,255,.18);color:#fff}
-.spl-center{display:flex;flex-direction:column;align-items:center;gap:1.1rem;max-width:420px;width:100%}
-.spl-logo-wrap{width:min(78vw,300px);display:flex;align-items:center;justify-content:center;animation:splIn .7s cubic-bezier(.22,1,.36,1) both}
-.spl-logo{width:100%;max-height:220px;object-fit:contain;border-radius:1rem;filter:drop-shadow(0 18px 40px rgba(0,0,0,.45))}
-.spl-title{font-size:clamp(1.25rem,4.5vw,1.7rem);font-weight:800;letter-spacing:.01em;background:linear-gradient(90deg,#ffffff 0%,#c7d2fe 55%,#818cf8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;animation:splUp .7s .15s ease both}
+.spl-center{display:flex;flex-direction:column;align-items:center;gap:.9rem;max-width:420px;width:100%;flex:1;justify-content:center;min-height:0}
+.spl-logo-wrap{width:min(76vw,320px);display:flex;align-items:center;justify-content:center;animation:splIn .6s cubic-bezier(.22,1,.36,1) both}
+.spl-logo{width:100%;max-height:min(54vh,440px);object-fit:contain;border-radius:1rem;mix-blend-mode:lighten}
+.spl-title{font-size:clamp(1.2rem,4.5vw,1.65rem);font-weight:800;letter-spacing:.01em;background:linear-gradient(90deg,#ffffff 0%,#fecaca 55%,#f87171 100%);-webkit-background-clip:text;background-clip:text;color:transparent;animation:splUp .7s .15s ease both}
 .spl-bar{width:min(62vw,210px);height:4px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden;animation:splUp .7s .25s ease both}
-.spl-bar-fill{height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#4f46e5,#818cf8,#38bdf8);animation:splLoad 3.4s linear forwards}
+.spl-bar-fill{height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#dc2626,#fa050a,#ffffff);animation:splLoad 8s linear forwards}
 .spl-foot{display:flex;flex-direction:column;align-items:center;gap:.75rem;animation:splUp .7s .3s ease both}
 .spl-credit{font-size:.86rem;color:#cbd5e1;letter-spacing:.02em}
 .spl-credit strong{color:#fff;font-weight:700}
@@ -304,7 +304,7 @@ a.avatar img{border-radius:100%;width:50px;height:50px;object-fit:cover;border:2
   <button type="button" class="sp-skip" id="spl-skip">Skip</button>
   <div class="spl-center">
     <div class="spl-logo-wrap">
-      <img id="spl-logo" class="spl-logo" src="/image/MukeshMusic4ULogoReveal.gif" alt="MukeshMusic4U Logo">
+      <img id="spl-logo" class="spl-logo" src="/image/MukeshMusic4USplash.gif" alt="MukeshMusic4U Logo">
     </div>
     <h1 class="spl-title">Welcome to MukeshMusic4U</h1>
     <div class="spl-bar" aria-hidden="true"><div class="spl-bar-fill"></div></div>
@@ -438,7 +438,7 @@ a.avatar img{border-radius:100%;width:50px;height:50px;object-fit:cover;border:2
       <button class="sp-btn sec" id="spotify-connect">Connect Spotify</button>
       <button class="sp-btn sec" id="spotify-disconnect" style="display:none">Disconnect</button>
     </div>
-    <p id="spotify-status" class="sp-muted mt-3" role="status" aria-live="polite">Connect Spotify (Premium) to play inside this page.</p>
+    <p id="spotify-status" class="sp-muted mt-3" role="status" aria-live="polite">Import any Spotify link to open &amp; play here, or connect Spotify to load full playlists.</p>
     <div id="sp-mobile-note" role="note">
       <strong>Mobile browser tip:</strong> Websites cannot turn on Desktop mode automatically. For in-page Spotify playback, enable <strong>Menu (⋮) → Desktop site</strong> (then connect again), or open the song directly in the Spotify app.
       <div><a id="sp-open-app" class="sp-note-act hidden" href="https://open.spotify.com" target="_blank" rel="noopener noreferrer"><i class="fab fa-spotify"></i> Open in Spotify</a></div>
@@ -1118,6 +1118,7 @@ function PlayAudio(song_id){
   const url=pickLink(track.downloadUrl,bitrateIndex());
   if(!url&&!hasOff){ $('mp-artist').textContent='No playable link for this song'; return; }
   if($('tv-panel').classList.contains('open')) closeTV();   // music starts: close Live TV so audio doesn't overlap
+  if(spLibQueue&&spLibQueue.curId!==sid) spLibQueue=null;   // leaving a Spotify-import web queue
   spCur=false; spPause();                                   // site music takes over from Spotify
   addRecent(track);
   if(!currentPlaylist.some(t=>String(t.id)===sid)) currentPlaylist=[track];
@@ -1165,11 +1166,14 @@ function togglePlay(){
 function setIsPlaying(p){ isPlaying=p; const c=p?'fas fa-pause':'fas fa-play'; icon($('mp-play'),c); icon($('fp-play'),c); }
 function prevSong(){
   if(spCur&&spPlayer){ if(spCtx){ spPlayer.previousTrack(); return; } if((spState&&spState.position>3000)||currentTrackIndex<=0){ spPlayer.seek(0); return; } }
-  if(audio.currentTime>3||currentTrackIndex<=0){ audio.currentTime=0; return; }   // first song: restart it
+  if(audio.currentTime>3){ audio.currentTime=0; return; }
+  if(spLibQueue){ spLibStep(-1); return; }
+  if(currentTrackIndex<=0){ audio.currentTime=0; return; }   // first song: restart it
   PlayAudio(currentPlaylist[currentTrackIndex-1].id);
 }
 function nextSong(){
   if(spCur&&spPlayer&&spCtx){ spPlayer.nextTrack(); return; }
+  if(spLibQueue){ spLibStep(1); return; }
   const n=currentPlaylist.length; if(currentTrackIndex<0||!n) return;
   if(shuffle&&n>1){
     let i; do{ i=Math.floor(Math.random()*n); }while(i===currentTrackIndex);
@@ -1249,6 +1253,7 @@ audio.addEventListener('timeupdate',()=>{
 });
 audio.addEventListener('ended',()=>{
   if(repeatMode===2){ audio.currentTime=0; audio.play().catch(e=>{ if(e.name!=='AbortError') console.error(e); }); }
+  else if(spLibQueue) spLibStep(1);
   else if(shuffle||currentTrackIndex<currentPlaylist.length-1||repeatMode===1) nextSong();
   else setIsPlaying(false);
 });
@@ -2634,6 +2639,7 @@ const SP_SCOPES='streaming user-read-email user-read-private user-read-playback-
 const SP_TOK='mm4u_spotify_token_v1', SP_KEY='mm4u_spotify_imports_v1';
 const SP_TYPES=[['track','Tracks','fa-music'],['album','Albums','fa-compact-disc'],['playlist','Playlists','fa-list'],['artist','Artists','fa-user']];
 let spPlayer=null, spDevice=null, spReady=null, spState=null, spPlaying=null, spCur=false, spSeeking=false, spTrack=null, spCtx=false, spLastId='', spMemToken=null, spAuthReturn=false;
+let spLibCache=new Map(), spLibQueue=null, spLibTok=0;
 
 const spConnected=()=>!!(spMemToken&&spMemToken.access_token);
 const spIsMobile=()=>/android|iphone|ipod|ipad|mobile/i.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -2807,8 +2813,93 @@ function spShowPos(){
 }
 setInterval(spShowPos,500);
 function spPause(){ if(spPlayer&&spState&&!spState.paused) spPlayer.pause().catch(()=>{}); }
-async function spStart(body,ctx,item){
-  if(!spConnected()){ spStatus('Connect Spotify (Premium) to play this song.',true); toast('Connect Spotify first'); return; }
+const spCleanArtist=s=>(s&&!/^(Track|Album|Playlist|Artist)$/i.test(String(s).trim()))?String(s).trim():'';
+async function playSpotifyInSite(name,artist,opts={}){
+  const tok=++spLibTok;
+  const title=String(name||'').trim(), art=spCleanArtist(artist);
+  if(!title) return false;
+  if(!isAppOnline()){
+    spStatus('No internet connection. Connect to play this song.',true);
+    toast('No internet connection');
+    return false;
+  }
+  const key=lyNorm(title)+'||'+lyNorm(art);
+  let matched=spLibCache.get(key)||null;
+  if(!matched){
+    if(!opts.silent){ spStatus(`Finding "${title}" in this website…`); toast(`Finding "${title}"…`); }
+    ['mp-play','fp-play'].forEach(i=>icon($(i),'fas fa-spinner fa-spin'));
+    let m=null;
+    try{ m=await findLibraryMatch(title,art); }
+    catch(e){
+      if(tok!==spLibTok) return false;
+      setIsPlaying(!audio.paused);
+      spStatus('Could not search website library: '+e.message,true);
+      toast('Could not search library');
+      return false;
+    }
+    if(tok!==spLibTok) return false;
+    if(!m||!m.t){
+      setIsPlaying(!audio.paused);
+      if(!opts.silent){
+        spStatus(`"${title}" not found in website library. Tap Open in Spotify to listen there.`,true);
+        toast('Not found in library — open in Spotify');
+      }
+      return false;
+    }
+    matched=m.t;
+    spLibCache.set(key,matched);
+  }
+  if(tok!==spLibTok) return false;
+  const sid=String(matched.id);
+  results_objects[sid]={track:matched};
+  if(opts.queue&&Array.isArray(opts.queue.tracks)&&opts.queue.tracks.length){
+    spLibQueue={tracks:opts.queue.tracks,index:Number(opts.queue.index)||0,curId:sid};
+    currentPlaylist=[matched];
+    currentTrackIndex=0;
+  }else{
+    spLibQueue=null;
+    if(!currentPlaylist.some(x=>String(x.id)===sid)){ currentPlaylist=[matched]; currentTrackIndex=0; }
+  }
+  if(opts.spId&&$('sp-detail').classList.contains('show')){
+    document.querySelectorAll('#sp-d-list .sp-trow').forEach(el=>el.classList.toggle('active',el.dataset.spTid===opts.spId));
+  }
+  PlayAudio(sid);
+  if(opts.openPlayer!==false) openFull();
+  spMobileNote(false,'');
+  spStatus(`Playing here: ${matched.name}${matched.primaryArtists?' — '+matched.primaryArtists:''}`);
+  return true;
+}
+async function spLibStep(dir){
+  if(!spLibQueue||!Array.isArray(spLibQueue.tracks)||!spLibQueue.tracks.length) return;
+  const q=spLibQueue, n=q.tracks.length;
+  for(let attempt=0;attempt<Math.min(5,n);attempt++){
+    let nextIdx;
+    if(shuffle&&n>1&&dir>0){
+      do{ nextIdx=Math.floor(Math.random()*n); }while(nextIdx===q.index&&n>1);
+    }else{
+      nextIdx=q.index+dir;
+      if(nextIdx<0){
+        if(repeatMode===1) nextIdx=n-1;
+        else{ audio.currentTime=0; return; }
+      }else if(nextIdx>=n){
+        if(repeatMode===1) nextIdx=0;
+        else{ setIsPlaying(false); return; }
+      }
+    }
+    const cand=q.tracks[nextIdx];
+    q.index=nextIdx;
+    if(!cand) continue;
+    const ok=await playSpotifyInSite(cand.name,cand.primaryArtists,{spId:cand.spId,queue:{tracks:q.tracks,index:nextIdx},openPlayer:false,silent:true});
+    if(ok) return;
+  }
+  setIsPlaying(false);
+  toast('Could not find next song in website library');
+}
+async function spStart(body,ctx,item,fallback){
+  if(!spConnected()){
+    if(fallback&&fallback.name){ await playSpotifyInSite(fallback.name,fallback.artist,{spId:fallback.spId,queue:fallback.queue,openPlayer:fallback.openPlayer}); return; }
+    spStatus('Connect Spotify (Premium) to play directly from Spotify, or open a song to play it here.',true); toast('Connect Spotify or pick a song'); return;
+  }
   const openUrl=item?spWebUrl(item.type,item.id):(body&&body.uris&&body.uris[0]?spWebUrl('track',String(body.uris[0]).split(':').pop()):'');
   if(spPlayer&&spPlayer.activateElement) spPlayer.activateElement();   // must run inside the tap (mobile browsers)
   ['mp-play','fp-play','sp-play'].forEach(i=>icon($(i),'fas fa-spinner fa-spin'));   // loading spinner
@@ -2817,14 +2908,20 @@ async function spStart(body,ctx,item){
     await spInit();
     if(!spDevice) throw new Error('Spotify player device is not ready yet. Try again.');
     if($('tv-panel').classList.contains('open')) closeTV();
+    spLibQueue=null;
     audio.pause(); spCur=true; spCtx=ctx; spLastId=''; spPlaying=item?{id:item.id,type:item.type}:null;
     const go=()=>spApi('me/player/play?device_id='+encodeURIComponent(spDevice),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     try{ await go(); }catch(e){ await new Promise(r=>setTimeout(r,900)); await go(); }   // device can need a moment after ready
     spMobileNote(false,'');
     spRender(); spStatus('Playing inside this page.');
+    if(fallback&&fallback.openPlayer!==false) openFull();
   }catch(e){
     spCur=false; setIsPlaying(false); icon($('sp-play'),'fas fa-play');
     const msg=String(e&&e.message||'Could not play Spotify.');
+    if(fallback&&fallback.name){
+      const ok=await playSpotifyInSite(fallback.name,fallback.artist,{spId:fallback.spId,queue:fallback.queue,openPlayer:fallback.openPlayer});
+      if(ok) return;
+    }
     const sdkBlocked=!/premium|login|session expired|connect again|not reachable|no internet|offline/i.test(msg)&&(spIsMobile()||/eme|keysystem|initializ|browser|support/i.test(msg));
     if(sdkBlocked){
       // Fall back to an active Spotify Connect device (e.g. Spotify mobile/desktop app)
@@ -2841,19 +2938,32 @@ async function spStart(body,ctx,item){
         }
       }catch(_){}
       spMobileNote(true,openUrl);
-      spStatus('In-page playback needs Desktop site mode on this phone browser. Open in Spotify app instead, or turn on Desktop site.',true);
+      spStatus('In-page Spotify playback needs Desktop site mode on this phone browser. Open in Spotify app instead, or turn on Desktop site.',true);
       toast('Use Desktop site or Open in Spotify');
       return;
     }
     spStatus(msg,true); toast(msg);
   }
 }
-function spPlay(item){ return spStart(item.type==='track'?{uris:['spotify:track:'+item.id]}:{context_uri:`spotify:${item.type}:${item.id}`},true,item); }
+function spPlay(item){
+  if(item.type==='track'){
+    const art=spCleanArtist(item.sub);
+    if(!spConnected()||(spIsMobile()&&!spDevice)){
+      return playSpotifyInSite(item.name,art,{spId:item.id,openPlayer:true});
+    }
+    return spStart({uris:['spotify:track:'+item.id]},true,item,{name:item.name,artist:art,spId:item.id,openPlayer:true});
+  }
+  if(!spConnected()){ return openSpDetail(item); }
+  return spStart({context_uri:`spotify:${item.type}:${item.id}`},true,item);
+}
 function spPlayTrack(track){            // a Spotify song opened from Liked / Playlists / Recent
+  if(!spConnected()||(spIsMobile()&&!spDevice)){
+    return playSpotifyInSite(track.name,track.primaryArtists,{spId:track.spId,openPlayer:true});
+  }
   let i=currentPlaylist.findIndex(x=>String(x.id)===String(track.id));
   if(i<0){ currentPlaylist=[track]; i=0; }
   currentTrackIndex=i;
-  return spStart({uris:['spotify:track:'+track.spId]},false,null);
+  return spStart({uris:['spotify:track:'+track.spId]},false,null,{name:track.name,artist:track.primaryArtists,spId:track.spId,openPlayer:true});
 }
 /* ---- saved imports (folders) ---- */
 const spImg=a=>safeUrl(((Array.isArray(a)&&(a[1]||a[0]))||{}).url||'');
@@ -3118,14 +3228,21 @@ function closeSpotifyPanel(){ $('spotify-panel').classList.remove('open'); syncS
 $('dr-spotify').addEventListener('click',openSpotifyPanel);
 $('spotify-back').addEventListener('click',()=>{ if(spDetailItem) closeSpDetail(); else closeSpotifyPanel(); });
 $('sp-d-back').addEventListener('click',closeSpDetail);
-$('sp-d-play').addEventListener('click',()=>{ if(spDetailItem) spPlay(spDetailItem); });
+$('sp-d-play').addEventListener('click',()=>{
+  if(!spDetailItem) return;
+  if(spConnected()&&spDevice&&!(spIsMobile()&&!spDevice)){ spPlay(spDetailItem); return; }
+  if(spDetailTracks.length){
+    const first=spDetailTracks[0];
+    playSpotifyInSite(first.name,first.primaryArtists,{spId:first.spId,queue:{tracks:spDetailTracks,index:0},openPlayer:true});
+  }else spPlay(spDetailItem);
+});
 $('sp-d-connect').addEventListener('click',spConnect);
 $('sp-d-filter').addEventListener('input',()=>renderSpDetailTracks(false));
 $('sp-d-list').addEventListener('click',e=>{
   if(e.target.closest('a')) return;
   if(e.target.closest('#sp-d-retry')){ if(spDetailItem) openSpDetail(spDetailItem); return; }
   const row=e.target.closest('.sp-trow'); if(!row) return;
-  const tid=row.dataset.spTid, tr=spDetailTracks.find(t=>t.spId===tid); if(!tr) return;
+  const tid=row.dataset.spTid, trIdx=spDetailTracks.findIndex(t=>t.spId===tid), tr=trIdx>=0?spDetailTracks[trIdx]:null; if(!tr) return;
   if(e.target.closest('[data-sp-tdl]')){ downloadSpotifyMatch(tr.name,tr.primaryArtists); return; }
   if(e.target.closest('[data-sp-tlike]')){
     const id=String(tr.id);
@@ -3144,10 +3261,16 @@ $('sp-d-list').addEventListener('click',e=>{
     return;
   }
   const item=spDetailItem;
+  const queue=spDetailTracks.length?{tracks:spDetailTracks,index:trIdx}:null;
+  const fb={name:tr.name,artist:tr.primaryArtists,spId:tr.spId,queue,openPlayer:true};
+  if(!spConnected()||(spIsMobile()&&!spDevice)){
+    playSpotifyInSite(tr.name,tr.primaryArtists,{spId:tr.spId,queue,openPlayer:true});
+    return;
+  }
   if(item&&(item.type==='playlist'||item.type==='album')){
-    spStart({context_uri:`spotify:${item.type}:${item.id}`,offset:{uri:'spotify:track:'+tr.spId}},true,item);
+    spStart({context_uri:`spotify:${item.type}:${item.id}`,offset:{uri:'spotify:track:'+tr.spId}},true,item,fb);
   }else{
-    spStart({uris:['spotify:track:'+tr.spId]},false,item);
+    spStart({uris:['spotify:track:'+tr.spId]},false,item,fb);
   }
 });
 $('spotify-import').addEventListener('click',importSpotify);
@@ -3228,7 +3351,7 @@ lvBeat(); setInterval(lvBeat,20000);
     splLogo.addEventListener('error',()=>{
       if(fellBack) return;
       fellBack=true;
-      splLogo.src='https://i.ibb.co/kgqH4rG6/Mukesh-Music4-U.png';
+      splLogo.src='/image/MukeshMusic4ULogoReveal.gif';
     });
   }
   if(splSkip) splSkip.addEventListener('click',e=>{ e.stopPropagation(); closeSplash(); });
@@ -3238,7 +3361,7 @@ lvBeat(); setInterval(lvBeat,20000);
   const q=new URLSearchParams(location.search);
   const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(spAuthReturn||q.has('code')||q.has('error')) closeSplash();
-  else timer=setTimeout(closeSplash,reduced?900:3600);
+  else timer=setTimeout(closeSplash,reduced?900:8200);
 })();
 </script>
 </body>
