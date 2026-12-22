@@ -17,8 +17,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MukeshMusic">
-<link rel="apple-touch-icon" href="/image/MukeshB.png">
-<link rel="shortcut icon" href="https://i.ibb.co/FbWXTx0t/Mukesh-Music4-U.jpg" type="image/x-icon">
+<link rel="apple-touch-icon" sizes="180x180" href="/image/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/image/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/image/icon-512.png">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js"></script>
@@ -591,7 +592,7 @@ a.avatar img{border-radius:100%;width:50px;height:50px;object-fit:cover;border:2
   <button class="dr-item" id="dr-playlists"><i class="fas fa-layer-group"></i>Create Playlists</button>
   <button class="dr-item" id="dr-spotify"><i class="fab fa-spotify" style="color:#1db954"></i>Spotify Import</button>
   <button class="dr-item" id="dr-tv"><i class="fas fa-tv"></i>Live TV</button>
-  <button class="dr-item" id="dr-install" style="display:none"><i class="fas fa-mobile-alt" style="color:#38bdf8"></i>Install App</button>
+  <button class="dr-item" id="dr-install"><i class="fas fa-mobile-alt" style="color:#38bdf8"></i>Install App</button>
   <button class="dr-item" id="dr-dev"><i class="fas fa-code"></i>Developer Option<i class="fas fa-chevron-down" style="margin-left:auto;font-size:.7rem"></i></button>
   <div id="dev-sub">
     <img class="dev-img" id="dev-img" src="/image/MukeshB.png" alt="Developer">
@@ -619,7 +620,7 @@ a.avatar img{border-radius:100%;width:50px;height:50px;object-fit:cover;border:2
 </div>
 
 <div id="toast"></div>
-<audio id="player" preload="none"></audio>
+<audio id="player" preload="metadata" playsinline webkit-playsinline></audio>
 
 <a href="https://dreamly7.pages.dev" class="avatar" id="avatarLink" target="_blank" rel="noopener noreferrer">
   <img src="https://mukeshmusic4u.pages.dev/image/cinema_movies_series_slide.gif" alt="Dreamly7">
@@ -629,7 +630,7 @@ a.avatar img{border-radius:100%;width:50px;height:50px;object-fit:cover;border:2
 const API_BASE = "https://dreamly5api-three.vercel.app/api/".replace(/\/+$/,'');
 const PAGE_SIZE = 40;
 const LOGO = 'https://i.ibb.co/FbWXTx0t/Mukesh-Music4-U.jpg';
-const OFFLINE_LOGO = '/image/MukeshB.png';
+const OFFLINE_LOGO = '/image/icon-512.png';
 const OFF_WIFI_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.58 9"/><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>';
 const OFF_CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
 let results_objects = {}, lastSearch = '', page_index = 1, currentPlaylist = [], currentTrackIndex = -1;
@@ -1092,6 +1093,17 @@ window.addEventListener('offline',()=>{ forcedOnline=false; updateOnlineBanner()
 updateOnlineBanner();
 
 /* ---------- playback ---------- */
+function blobToDataUrl(blob){
+  return new Promise(res=>{
+    if(!blob){ res(''); return; }
+    try{
+      const r=new FileReader();
+      r.onload=()=>res(typeof r.result==='string'?r.result:'');
+      r.onerror=()=>res('');
+      r.readAsDataURL(blob);
+    }catch(e){ res(''); }
+  });
+}
 function playOfflineRecord(track,rec,tok){
   if(tok!==offPlayTok) return;
   if(!rec||!rec.audioBlob){
@@ -1105,6 +1117,12 @@ function playOfflineRecord(track,rec,tok){
     $('fp-bg').style.backgroundImage=`url("${coverUrl}")`;
   }
   updateMediaSession(track,coverUrl||null,rec.coverBlob&&rec.coverBlob.type);
+  // Provide a data: URL for out-of-process mobile/tablet notification shades that reject blob: URLs
+  if(rec.coverBlob){
+    blobToDataUrl(rec.coverBlob).then(dataUrl=>{
+      if(tok===offPlayTok&&dataUrl) updateMediaSession(track,dataUrl,rec.coverBlob.type);
+    });
+  }
   setAudioBlob(rec.audioBlob);
   audio.play().catch(err=>{
     if(err&&err.name==='AbortError') return;
@@ -1239,9 +1257,15 @@ audio.addEventListener('pause',()=>{
   updatePosition();
 });
 audio.addEventListener('waiting',()=>{ icon($('fp-play'),'fas fa-spinner fa-spin'); icon($('mp-play'),'fas fa-spinner fa-spin'); });   // spinner on both players
-audio.addEventListener('playing',()=>{ setIsPlaying(true); updatePosition(); });
+audio.addEventListener('playing',()=>{
+  setIsPlaying(true);
+  if(typeof navigator!=='undefined'&&'mediaSession' in navigator) navigator.mediaSession.playbackState='playing';
+  bindMediaActions();
+  updatePosition();
+});
 audio.addEventListener('canplay',()=>setIsPlaying(!audio.paused));   // resets a stuck buffering spinner
-audio.addEventListener('loadedmetadata',()=>{ $('fp-dur').textContent=formatTime(audio.duration); updatePosition(); });
+audio.addEventListener('loadeddata',()=>{ bindMediaActions(); updatePosition(); });
+audio.addEventListener('loadedmetadata',()=>{ $('fp-dur').textContent=formatTime(audio.duration); bindMediaActions(); updatePosition(); });
 audio.addEventListener('seeked',updatePosition);
 audio.addEventListener('ratechange',updatePosition);
 audio.addEventListener('timeupdate',()=>{
@@ -1283,31 +1307,37 @@ function absUrl(u){
 function buildMediaArtwork(t,overrideSrc,mimeHint){
   const list=[], seen=new Set();
   const add=(src,sizes,mime)=>{
-    const full=src&&src.startsWith('blob:')?src:absUrl(src);
+    const raw=String(src||'').trim();
+    if(!raw) return;
+    const full=(raw.startsWith('blob:')||raw.startsWith('data:'))?raw:absUrl(raw);
     if(!full||seen.has(full)) return;
     seen.add(full);
-    list.push({src:full,sizes,type:imgMime(full,mime)});
+    list.push({src:full,sizes,type:imgMime(raw.startsWith('data:')?'':full,mime||(raw.startsWith('data:')?(raw.match(/^data:(image\/[a-z0-9.+-]+)/i)||[])[1]:''))});
   };
   if(overrideSrc){
     add(overrideSrc,'512x512',mimeHint);
   }
   const sid=t&&t.id!=null?String(t.id):'';
   const offUrl=sid&&offlineCovers.get(sid);
-  if(offUrl){
+  if(offUrl&&!(overrideSrc&&String(overrideSrc).startsWith('data:'))){
     const meta=offlineMeta.get(sid);
     add(offUrl,'512x512',meta&&meta.mimeHint);
   }
   if(isAppOnline()&&t&&Array.isArray(t.image)){
-    t.image.forEach(it=>{
+    const sized=t.image.map((it,idx)=>{
       const url=safeUrl(it&&(it.link||it.url));
-      if(!url) return;
+      if(!url) return null;
       const q=String(it.quality||'');
       const sm=q.match(/(\d+)\s*x\s*(\d+)/i);
+      const w=sm?Number(sm[1]):(idx+1)*200;
       const sz=sm?`${sm[1]}x${sm[2]}`:'500x500';
-      add(url,sz);
-    });
+      return {url,sz,w};
+    }).filter(Boolean).sort((a,b)=>b.w-a.w);
+    sized.forEach(x=>add(x.url,x.sz));
   }
-  add(OFFLINE_LOGO,'512x512','image/png');
+  // Always append fast local PNG fallbacks so all mobile/tablet browsers display crisp artwork
+  add('/image/icon-512.png','512x512','image/png');
+  add('/image/icon-192.png','192x192','image/png');
   return list;
 }
 function bindMediaActions(){
@@ -1317,9 +1347,10 @@ function bindMediaActions(){
   h('pause',()=>{ if(spCur&&spPlayer) spPlayer.pause(); else audio.pause(); });
   h('previoustrack',prevSong);
   h('nexttrack',nextSong);
-  // Clear seekbackward/seekforward so iOS & Android show Previous/Next track buttons instead of ±10s
+  // Clear seekbackward/seekforward/stop so iOS, Android, and tablet lock screens always prioritize Previous / Play-Pause / Next
   h('seekbackward',null);
   h('seekforward',null);
+  h('stop',null);
   h('seekto',d=>{
     if(!d||!Number.isFinite(d.seekTime)) return;
     if(spCur&&spPlayer&&spState){
@@ -1331,8 +1362,14 @@ function bindMediaActions(){
     updatePosition();
   });
 }
+let msLastTrackKey='';
 function updateMediaSession(t,overrideSrc,mimeHint){
   if(typeof navigator==='undefined'||!('mediaSession' in navigator)||!t) return;
+  const key=(t.id!=null?String(t.id):'')+'|'+(t.name||'');
+  if(key!==msLastTrackKey){
+    msLastTrackKey=key;
+    try{ if(navigator.mediaSession.setPositionState) navigator.mediaSession.setPositionState(undefined); }catch(e){}
+  }
   try{
     navigator.mediaSession.metadata=new MediaMetadata({
       title:t.name||'Unknown',
@@ -2606,27 +2643,46 @@ if('serviceWorker' in navigator){
     if(document.visibilityState==='visible'&&swReg&&isAppOnline()) swReg.update().catch(()=>{});
   });
 }
-// In-app install prompt (Android/Desktop beforeinstallprompt + iOS Safari guide)
+// In-app install prompt (works across Android, iOS/iPadOS, Tablet & Desktop browsers)
 (function(){
   const btn=$('dr-install'); if(!btn) return;
-  const isStandalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-  if(isStandalone) return;
-  const isIOS=/iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase());
+  const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
+  if(isStandalone()){ btn.style.display='none'; return; }
+  btn.style.display='flex';
+  const ua=(navigator.userAgent||'').toLowerCase();
+  const isIOS=/iphone|ipad|ipod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const isFirefox=/firefox|fxios/.test(ua);
+  const isSamsung=/samsungbrowser/.test(ua);
+  const isEdge=/edga|edgios|edg\//.test(ua);
+  const isAndroid=/android/.test(ua);
   let deferred=null;
   window.addEventListener('beforeinstallprompt',e=>{
     e.preventDefault(); deferred=e; btn.style.display='flex';
   });
   window.addEventListener('appinstalled',()=>{ deferred=null; btn.style.display='none'; toast('App installed'); });
-  if(isIOS) btn.style.display='flex';
   btn.addEventListener('click',async()=>{
     closeDrawer();
     if(deferred){
-      await deferred.prompt();
-      const c=await deferred.userChoice;
-      if(c&&c.outcome==='accepted') btn.style.display='none';
+      try{
+        await deferred.prompt();
+        const c=await deferred.userChoice;
+        if(c&&c.outcome==='accepted') btn.style.display='none';
+      }catch(e){}
       deferred=null;
-    }else if(isIOS){
-      await uiAlert('To install on iPhone / iPad:\n1. Tap the Share button in Safari.\n2. Scroll down and tap "Add to Home Screen".');
+      return;
+    }
+    if(isIOS){
+      await uiAlert('To install on iPhone / iPad:\n1. Open this page in Safari (or Chrome).\n2. Tap the Share button.\n3. Tap "Add to Home Screen", then "Add".');
+    }else if(isFirefox&&isAndroid){
+      await uiAlert('To install in Firefox Android:\n1. Tap the Menu (⋮) button.\n2. Tap "Install" or "Add to Home screen".');
+    }else if(isSamsung){
+      await uiAlert('To install in Samsung Internet:\n1. Tap the Menu (≡) or the + icon in the address bar.\n2. Tap "Add page to" → "Home screen".');
+    }else if(isEdge){
+      await uiAlert('To install in Microsoft Edge:\n1. Tap the Menu (⋯) button.\n2. Tap "Add to phone" (or "Apps" → "Install this site as an app" on desktop).');
+    }else if(isAndroid){
+      await uiAlert('To install this app:\n1. Tap the browser Menu (⋮) button.\n2. Tap "Install app" or "Add to Home screen".');
+    }else{
+      await uiAlert('To install this app on desktop:\nClick the Install icon in your browser address bar, or open the browser menu and select "Install MukeshMusic".');
     }
   });
 })();
