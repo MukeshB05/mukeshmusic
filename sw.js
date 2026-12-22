@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mm4u-shell-v12';
+const CACHE_NAME = 'mm4u-shell-v13';
 const APP_SHELL = [
   '/',
   '/manifest.json',

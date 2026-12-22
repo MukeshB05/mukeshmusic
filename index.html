@@ -397,6 +397,52 @@ body{max-width:100%;overflow-x:hidden;padding-top:calc(var(--hdr-h) + 10px);padd
   a.avatar{bottom:calc(var(--mp-h) + 28px)}
   a.avatar img{width:64px;height:64px}
 }
+/* festival greeting banner & splash pill */
+#fest-banner{display:none;position:relative;overflow:hidden;border-radius:.9rem;padding:.85rem 2.6rem .85rem 1rem;margin-bottom:.9rem;border:1px solid rgba(255,255,255,.16);box-shadow:0 10px 28px rgba(0,0,0,.28);color:#fff}
+#fest-banner.show{display:flex;align-items:center;gap:.8rem}
+#fest-banner::after{content:'';position:absolute;inset:0;background:linear-gradient(120deg,transparent 0%,rgba(255,255,255,.08) 45%,transparent 65%);pointer-events:none}
+.fb-ico{width:42px;height:42px;border-radius:.75rem;display:flex;align-items:center;justify-content:center;font-size:1.25rem;background:rgba(255,255,255,.14);flex:none}
+.fb-body{min-width:0;flex:1}
+.fb-title{font-weight:800;font-size:.98rem;line-height:1.25;word-break:break-word}
+.fb-msg{font-size:.82rem;color:rgba(255,255,255,.88);margin-top:.12rem;line-height:1.35}
+.fb-sub{font-size:.74rem;color:rgba(255,255,255,.72);margin-top:.18rem}
+.fb-x{position:absolute;top:.5rem;right:.5rem;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.28);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.75rem;cursor:pointer}
+.fb-x:hover{background:rgba(0,0,0,.5)}
+.fest-theme-royal{background:linear-gradient(135deg,#312e81 0%,#4f46e5 55%,#1e1b4b 100%)}
+.fest-theme-gold{background:linear-gradient(135deg,#78350f 0%,#d97706 55%,#451a03 100%)}
+.fest-theme-crimson{background:linear-gradient(135deg,#7f1d1d 0%,#dc2626 55%,#450a0a 100%)}
+.fest-theme-emerald{background:linear-gradient(135deg,#064e3b 0%,#059669 55%,#022c22 100%)}
+.fest-theme-saffron{background:linear-gradient(135deg,#7c2d12 0%,#ea580c 55%,#431407 100%)}
+.fest-theme-rose{background:linear-gradient(135deg,#831843 0%,#db2777 55%,#500724 100%)}
+#spl-fest{display:none;max-width:90vw;padding:.38rem .95rem;border-radius:999px;font-size:.82rem;font-weight:700;color:#fef3c7;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);animation:splUp .7s .2s ease both}
+#spl-fest.show{display:inline-flex;align-items:center;gap:.45rem}
+/* admin panel */
+#admin-panel{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);bottom:calc(var(--mp-h) + env(safe-area-inset-bottom,0px));z-index:52;background:#0f172a;transform:translateY(100%);visibility:hidden;transition:transform .3s,visibility .3s;overflow-y:auto}
+#admin-panel.open{transform:none;visibility:visible}
+.adm-wrap{max-width:52rem;margin:0 auto;padding:1rem 1rem 2rem}
+@media(min-width:1440px){.adm-wrap{max-width:62rem}}
+@media(min-width:1920px){.adm-wrap{max-width:74rem}}
+.adm-card{background:#1e293b;border:1px solid #334155;border-radius:.85rem;padding:1rem;margin-bottom:.95rem}
+.adm-card h3{font-size:.95rem;font-weight:700;color:#fff;margin-bottom:.65rem;display:flex;align-items:center;gap:.5rem}
+.adm-card h3 i{color:#818cf8}
+.adm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.65rem}
+.adm-field{display:flex;flex-direction:column;gap:.3rem}
+.adm-field label{font-size:.76rem;color:#94a3b8;font-weight:600}
+.adm-in{width:100%;background:#0f172a;border:1px solid #475569;color:#fff;border-radius:.55rem;padding:.55rem .7rem;font-size:.86rem;min-width:0}
+.adm-in:focus{border-color:#6366f1;outline:none}
+.adm-sw-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.55rem}
+.adm-sw{display:flex;align-items:center;justify-content:space-between;gap:.6rem;background:#0f172a;border:1px solid #334155;border-radius:.6rem;padding:.6rem .75rem;font-size:.84rem;color:#e2e8f0;cursor:pointer}
+.adm-sw input{width:18px;height:18px;accent-color:#4f46e5;flex:none}
+.adm-row{display:flex;align-items:center;gap:.65rem;padding:.6rem .75rem;border-top:1px solid #334155;flex-wrap:wrap}
+.adm-row:first-child{border-top:0}
+.adm-list{border:1px solid #334155;border-radius:.7rem;background:#0f172a;overflow:hidden}
+.adm-badge{font-size:.68rem;font-weight:700;padding:.16rem .5rem;border-radius:999px;background:#334155;color:#e2e8f0;white-space:nowrap}
+.adm-badge.today{background:#16a34a;color:#fff}
+.adm-badge.custom{background:#4f46e5;color:#fff}
+.adm-btns{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.75rem}
+.adm-note{font-size:.76rem;color:#94a3b8;line-height:1.45;margin-top:.4rem}
+.adm-preview-tag{display:inline-flex;align-items:center;gap:.35rem;font-size:.72rem;font-weight:700;color:#fde68a;background:rgba(245,158,11,.18);border:1px solid rgba(245,158,11,.45);border-radius:999px;padding:.16rem .55rem;margin-left:.4rem}
+@media(max-width:480px){#fest-banner{padding:.75rem 2.3rem .75rem .75rem;gap:.6rem}.fb-ico{width:36px;height:36px;font-size:1.05rem}.fb-title{font-size:.9rem}}
 </style>
 </head>
 <body>
@@ -407,6 +453,7 @@ body{max-width:100%;overflow-x:hidden;padding-top:calc(var(--hdr-h) + 10px);padd
       <img id="spl-logo" class="spl-logo" src="/image/MukeshMusic4USplash.gif" alt="MukeshMusic4U Logo">
     </div>
     <h1 class="spl-title">Welcome to MukeshMusic4U</h1>
+    <div id="spl-fest" role="status"></div>
     <div class="spl-bar" aria-hidden="true"><div class="spl-bar-fill"></div></div>
   </div>
   <div class="spl-foot">
@@ -446,6 +493,15 @@ body{max-width:100%;overflow-x:hidden;padding-top:calc(var(--hdr-h) + 10px);padd
 </header>
 
 <main class="container mx-auto px-4">
+  <div id="fest-banner" role="region" aria-label="Festival Greeting">
+    <div class="fb-ico" id="fb-ico"><i class="fas fa-star"></i></div>
+    <div class="fb-body">
+      <div class="fb-title" id="fb-title"></div>
+      <div class="fb-msg" id="fb-msg"></div>
+      <div class="fb-sub" id="fb-sub"></div>
+    </div>
+    <button type="button" class="fb-x" id="fb-close" aria-label="Dismiss greeting"><i class="fas fa-times"></i></button>
+  </div>
   <div id="nr-bar"></div>
   <section id="offline-head" aria-label="Offline Downloads">
     <div>
@@ -577,6 +633,125 @@ body{max-width:100%;overflow-x:hidden;padding-top:calc(var(--hdr-h) + 10px);padd
   </div>
 </section>
 
+<!-- ADMIN PANEL (Automatic Festival Wishes System) -->
+<section id="admin-panel" aria-label="Admin Panel">
+  <div class="sp-top">
+    <button type="button" class="cbtn" id="adm-back" aria-label="Back"><i class="fas fa-times"></i></button>
+    <strong><i class="fas fa-sliders-h" style="color:#818cf8;margin-right:.35rem"></i>Admin Panel</strong>
+    <span style="width:38px"></span>
+  </div>
+  <div class="adm-wrap">
+    <div class="adm-card">
+      <h3><i class="fas fa-calendar-day"></i>Automatic Festival Wishes Status</h3>
+      <div id="adm-today-info" class="sp-muted" style="margin-bottom:.65rem"></div>
+      <div id="adm-live-preview"></div>
+      <div class="adm-sw-list" style="margin-top:.75rem">
+        <label class="adm-sw"><span>Auto Festival Wishes</span><input type="checkbox" id="adm-enabled"></label>
+        <label class="adm-sw"><span>Show on Splash Screen</span><input type="checkbox" id="adm-splash"></label>
+        <label class="adm-sw"><span>Daily Greeting (no festival)</span><input type="checkbox" id="adm-daily"></label>
+        <label class="adm-sw"><span>Regional Language Subtitle</span><input type="checkbox" id="adm-local"></label>
+      </div>
+      <div class="adm-btns">
+        <button type="button" class="pl-btn sec" id="adm-undismiss"><i class="fas fa-eye"></i> Show Today's Banner Again</button>
+      </div>
+      <p class="adm-note">Built-in festival greetings switch automatically every day for all visitors (including exact multi-year lunar dates and calculated Easter/Good Friday). Custom edits below are saved on this device.</p>
+    </div>
+
+    <div class="adm-card">
+      <h3><i class="fas fa-flask"></i>Preview Any Date</h3>
+      <div class="adm-grid">
+        <div class="adm-field">
+          <label for="adm-sim-date">Test Date</label>
+          <input type="date" id="adm-sim-date" class="adm-in">
+        </div>
+        <div class="adm-field" style="justify-content:flex-end">
+          <div class="adm-btns" style="margin-top:0">
+            <button type="button" class="pl-btn" id="adm-sim-apply"><i class="fas fa-play"></i> Preview on Home</button>
+            <button type="button" class="pl-btn sec" id="adm-sim-reset">Back to Today</button>
+          </div>
+        </div>
+      </div>
+      <div id="adm-sim-result" class="adm-note"></div>
+    </div>
+
+    <div class="adm-card">
+      <h3><i class="fas fa-bullhorn"></i>Custom Greeting Override</h3>
+      <div class="adm-grid">
+        <div class="adm-field">
+          <label for="adm-ov-title">Greeting Title</label>
+          <input type="text" id="adm-ov-title" class="adm-in" maxlength="80" placeholder="e.g. Happy Anniversary!">
+        </div>
+        <div class="adm-field">
+          <label for="adm-ov-msg">Message</label>
+          <input type="text" id="adm-ov-msg" class="adm-in" maxlength="160" placeholder="Warm wishes from MukeshMusic4U">
+        </div>
+        <div class="adm-field">
+          <label for="adm-ov-theme">Theme</label>
+          <select id="adm-ov-theme" class="adm-in">
+            <option value="royal">Royal Blue</option>
+            <option value="gold">Festive Gold</option>
+            <option value="crimson">Crimson Red</option>
+            <option value="emerald">Emerald Green</option>
+            <option value="saffron">Saffron Orange</option>
+            <option value="rose">Rose Pink</option>
+          </select>
+        </div>
+        <div class="adm-field">
+          <label for="adm-ov-until">Show Until (optional)</label>
+          <input type="date" id="adm-ov-until" class="adm-in">
+        </div>
+      </div>
+      <div class="adm-btns">
+        <button type="button" class="pl-btn" id="adm-ov-save"><i class="fas fa-save"></i> Save Override</button>
+        <button type="button" class="pl-btn danger" id="adm-ov-clear"><i class="fas fa-times"></i> Clear Override</button>
+      </div>
+    </div>
+
+    <div class="adm-card">
+      <h3><i class="fas fa-plus-circle"></i>Add Custom Festival</h3>
+      <div class="adm-grid">
+        <div class="adm-field">
+          <label for="adm-new-name">Festival Name</label>
+          <input type="text" id="adm-new-name" class="adm-in" maxlength="60" placeholder="e.g. Karthigai Deepam">
+        </div>
+        <div class="adm-field">
+          <label for="adm-new-date">Date (MM-DD annual or YYYY-MM-DD)</label>
+          <input type="text" id="adm-new-date" class="adm-in" maxlength="10" placeholder="12-25 or 2026-11-24">
+        </div>
+        <div class="adm-field">
+          <label for="adm-new-msg">Greeting Message</label>
+          <input type="text" id="adm-new-msg" class="adm-in" maxlength="160" placeholder="May your day be filled with music & joy!">
+        </div>
+        <div class="adm-field">
+          <label for="adm-new-theme">Theme</label>
+          <select id="adm-new-theme" class="adm-in">
+            <option value="gold">Festive Gold</option>
+            <option value="royal">Royal Blue</option>
+            <option value="crimson">Crimson Red</option>
+            <option value="emerald">Emerald Green</option>
+            <option value="saffron">Saffron Orange</option>
+            <option value="rose">Rose Pink</option>
+          </select>
+        </div>
+      </div>
+      <div class="adm-btns">
+        <button type="button" class="pl-btn" id="adm-new-add"><i class="fas fa-plus"></i> Add Festival</button>
+      </div>
+    </div>
+
+    <div class="adm-card">
+      <h3><i class="fas fa-list"></i>Upcoming &amp; Saved Festivals</h3>
+      <div id="adm-fest-list" class="adm-list"></div>
+      <div class="adm-btns">
+        <button type="button" class="pl-btn sec" id="adm-export"><i class="fas fa-download"></i> Export JSON</button>
+        <button type="button" class="pl-btn sec" id="adm-import-btn"><i class="fas fa-upload"></i> Import JSON</button>
+        <input type="file" id="adm-import-file" accept="application/json,.json" style="display:none">
+        <button type="button" class="pl-btn danger" id="adm-reset"><i class="fas fa-undo"></i> Reset Defaults</button>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- OFFLINE NOTICE BAR -->
 <div id="offline-bar" role="status" aria-live="polite">
   <span style="display:inline-flex;align-items:center;gap:.45rem"><svg class="off-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.58 9"/><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>No internet connection — Offline Mode</span>
@@ -692,6 +867,7 @@ body{max-width:100%;overflow-x:hidden;padding-top:calc(var(--hdr-h) + 10px);padd
   <button class="dr-item" id="dr-spotify"><i class="fab fa-spotify" style="color:#1db954"></i>Spotify Import</button>
   <button class="dr-item" id="dr-tv"><i class="fas fa-tv"></i>Live TV</button>
   <button class="dr-item" id="dr-install"><i class="fas fa-mobile-alt" style="color:#38bdf8"></i>Install App</button>
+  <button class="dr-item" id="dr-admin"><i class="fas fa-sliders-h" style="color:#f59e0b"></i>Admin Panel</button>
   <button class="dr-item" id="dr-dev"><i class="fas fa-code"></i>Developer Option<i class="fas fa-chevron-down" style="margin-left:auto;font-size:.7rem"></i></button>
   <div id="dev-sub">
     <img class="dev-img" id="dev-img" src="/image/MukeshB.png" alt="Developer">
@@ -827,7 +1003,7 @@ const icon = (el,cls) => el.querySelector('i').className = cls;
 let toastT;
 function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2000); }
 function syncScroll(){
-  const lock=$('full-player').classList.contains('open')||$('pl-panel').classList.contains('open')||$('tv-panel').classList.contains('open')||$('spotify-panel').classList.contains('open');
+  const lock=$('full-player').classList.contains('open')||$('pl-panel').classList.contains('open')||$('tv-panel').classList.contains('open')||$('spotify-panel').classList.contains('open')||$('admin-panel').classList.contains('open');
   document.body.style.overflow=lock?'hidden':'';
 }
 
@@ -947,7 +1123,7 @@ function setHomeLang(lang,loadSongs){
 }
 if(homeLangSel){
   homeLangSel.value=homeLang;
-  homeLangSel.addEventListener('change',()=>setHomeLang(homeLangSel.value,true));
+  homeLangSel.addEventListener('change',()=>{ setHomeLang(homeLangSel.value,true); if(typeof renderFestBanner==='function') renderFestBanner(); });
 }
 renderHomeGenres(homeLang);
 function markGenre(q){
@@ -1932,7 +2108,7 @@ function playList(tracks,i,shuf){
 
 /* ---- playlists panel (opened from sliding menu) ---- */
 function openPanel(){
-  closeDrawer(); closeTV(); closeSpotifyPanel(); plOpen=null; fillCats(); renderPanel();
+  closeDrawer(); closeTV(); closeSpotifyPanel(); closeAdminPanel(); plOpen=null; fillCats(); renderPanel();
   $('pl-panel').classList.add('open'); syncScroll();
 }
 function closePanel(){ $('pl-panel').classList.remove('open'); syncScroll(); }
@@ -2058,7 +2234,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 function openTV(){
-  closeDrawer(); closeFull(); closePanel(); closeSpotifyPanel();
+  closeDrawer(); closeFull(); closePanel(); closeSpotifyPanel(); closeAdminPanel();
   audio.pause(); spPause();                           // stop music (site + Spotify) so TV audio doesn't overlap
   const f=$('tv-frame'); if(f.getAttribute('src')!==TV_URL) f.src=TV_URL;   // loads only when opened
   $('tv-panel').classList.add('open'); syncScroll();
@@ -2320,7 +2496,7 @@ async function doSaavnSearch(query,NotScroll,isMore){
   if(!query) return;
   const tok=++searchToken;                           // newest request wins; slow older replies are dropped
   viewLiked=false;
-  closeTV(); closePanel(); closeSpotifyPanel();        // searching from Live TV / playlists / Spotify goes back to results
+  closeTV(); closePanel(); closeSpotifyPanel(); closeAdminPanel();        // searching from Live TV / playlists / Spotify / Admin goes back to results
   setView('home');
   const nextPage=isMore?page_index+1:1;
   if(!isAppOnline()){
@@ -2407,16 +2583,17 @@ document.addEventListener('keydown',e=>{
   else if(drawer.classList.contains('open')) closeDrawer();
   else if($('tv-panel').classList.contains('open')) closeTV();
   else if($('spotify-panel').classList.contains('open')){ if(spDetailItem) closeSpDetail(); else closeSpotifyPanel(); }
+  else if($('admin-panel').classList.contains('open')) closeAdminPanel();
   else if($('pl-panel').classList.contains('open')) closePanel();
 });
 
 $('dr-home').onclick=()=>{
-  closeDrawer(); closeFull(); closePanel(); closeTV(); closeSpotifyPanel(); $('saavn-search-box').value='';
+  closeDrawer(); closeFull(); closePanel(); closeTV(); closeSpotifyPanel(); closeAdminPanel(); $('saavn-search-box').value='';
   doSaavnSearch(homeLang,true); window.scrollTo({top:0,behavior:'smooth'});
 };
 
 function showLiked(){
-  closeDrawer(); closeFull(); closePanel(); closeTV(); closeSpotifyPanel(); viewLiked=true; ++searchToken; markGenre(''); setView('liked');
+  closeDrawer(); closeFull(); closePanel(); closeTV(); closeSpotifyPanel(); closeAdminPanel(); viewLiked=true; ++searchToken; markGenre(''); setView('liked');
   const arr=Object.values(likedMap).filter(t=>t&&typeof t==='object'&&t.id); lastSearch=''; loadMoreBtn.style.display='none';
   if(!arr.length){
     grid.innerHTML='<div class="col-span-full text-center text-gray-400">No liked songs yet. Tap Like in the player.</div>';
@@ -2465,7 +2642,7 @@ function addRecent(t){
   try{ localStorage.setItem(RKEY,JSON.stringify(recent)); }catch(e){}
 }
 function showRecent(){
-  closeDrawer(); closeFull(); closePanel(); closeTV(); closeSpotifyPanel(); viewLiked=false; ++searchToken; markGenre(''); lastSearch=''; setView('recent');
+  closeDrawer(); closeFull(); closePanel(); closeTV(); closeSpotifyPanel(); closeAdminPanel(); viewLiked=false; ++searchToken; markGenre(''); lastSearch=''; setView('recent');
   if(!recent.length){ grid.innerHTML='<div class="col-span-full text-center text-gray-400">Nothing played yet.</div>'; return; }
   showList(recent.slice(),'Recently Played');
 }
@@ -2477,7 +2654,7 @@ nrBar.innerHTML=NR_LANGS.map(l=>`<button class="genre-tag" data-lang="${l.toLowe
 nrBar.addEventListener('click',e=>{ const b=e.target.closest('[data-lang]'); if(b) loadNew(b.dataset.lang); });
 function markLang(){ nrBar.querySelectorAll('.genre-tag').forEach(b=>b.classList.toggle('on',b.dataset.lang===nrLang)); }
 function showNew(){
-  closeDrawer(); closeFull(); closePanel(); closeTV(); closeSpotifyPanel(); viewLiked=false; markGenre(''); setView('new');
+  closeDrawer(); closeFull(); closePanel(); closeTV(); closeSpotifyPanel(); closeAdminPanel(); viewLiked=false; markGenre(''); setView('new');
   window.scrollTo({top:0,behavior:'smooth'}); loadNew(nrLang);
 }
 async function loadNew(lang){
@@ -2561,7 +2738,7 @@ function normalizeApiPlaylist(p){
   };
 }
 function showApiPlaylists(){
-  closeDrawer(); closeFull(); closePanel(); closeTV(); closeSpotifyPanel();
+  closeDrawer(); closeFull(); closePanel(); closeTV(); closeSpotifyPanel(); closeAdminPanel();
   viewLiked=false; markGenre(''); setView('playlists');
   window.scrollTo({top:0,behavior:'smooth'});
   loadApiPlaylists(aplLang,false);
@@ -2704,7 +2881,7 @@ async function removeOfflineSong(id){
 }
 function showOffline(isAuto){
   autoOfflineOnLoad=isAuto===true;
-  closeDrawer(); closeFull(); closePanel(); closeTV(); closeSpotifyPanel();
+  closeDrawer(); closeFull(); closePanel(); closeTV(); closeSpotifyPanel(); closeAdminPanel();
   viewLiked=false; ++searchToken; markGenre(''); lastSearch=''; setView('offline');
   renderOfflineView();
   window.scrollTo({top:0,behavior:'smooth'});
@@ -3390,7 +3567,7 @@ async function importSpotify(){
 }
 /* ---- panel + events ---- */
 function openSpotifyPanel(){
-  closeDrawer(); closeFull(); closePanel(); closeTV();
+  closeDrawer(); closeFull(); closePanel(); closeTV(); closeAdminPanel();
   $('spotify-panel').classList.add('open'); syncScroll(); spUI(); spRender();
   if(spConnected()) spInit().then(()=>spMobileNote(false,'')).catch(e=>{
     const msg=String(e&&e.message||'Could not start Spotify player.');
@@ -3539,6 +3716,335 @@ lvBeat(); setInterval(lvBeat,20000);
   if(spAuthReturn||q.has('code')||q.has('error')) closeSplash();
   else timer=setTimeout(closeSplash,reduced?900:8200);
 })();
+
+/* ---------- AUTOMATIC FESTIVAL WISHES SYSTEM & ADMIN PANEL ---------- */
+const FEST_KEY='mm4u_festival_cfg_v1', FEST_DISMISS_KEY='mm4u_festival_dismiss_v1';
+const FEST_THEMES=new Set(['royal','gold','crimson','emerald','saffron','rose']);
+const FEST_DATE_RE=/^(\d{2}-\d{2}|\d{4}-\d{2}-\d{2})$/;
+const festPad=n=>String(n).padStart(2,'0');
+const festYmd=d=>`${d.getFullYear()}-${festPad(d.getMonth()+1)}-${festPad(d.getDate())}`;
+const festParseYmd=s=>{
+  const m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(!m) return null;
+  const d=new Date(Number(m[1]),Number(m[2])-1,Number(m[3]));
+  return (d.getFullYear()===Number(m[1])&&d.getMonth()===Number(m[2])-1&&d.getDate()===Number(m[3]))?d:null;
+};
+// Exact Gregorian Computus (Meeus/Jones/Butcher) for any year
+function calcEaster(year){
+  const a=year%19, b=Math.floor(year/100), c=year%100;
+  const d=Math.floor(b/4), e=b%4, f=Math.floor((b+8)/25), g=Math.floor((b-f+1)/3);
+  const h=(19*a+b-d-g+15)%30, i=Math.floor(c/4), k=c%4;
+  const l=(32+2*e+2*i-h-k)%7, m=Math.floor((a+11*h+22*l)/451);
+  const month=Math.floor((h+l-7*m+114)/31);
+  const day=((h+l-7*m+114)%31)+1;
+  return new Date(year,month-1,day);
+}
+const FEST_MOVABLE={
+  pongal:{2025:'01-14',2026:'01-14',2027:'01-15',2028:'01-15'},
+  holi:{2025:'03-14',2026:'03-04',2027:'03-22',2028:'03-11'},
+  ugadi:{2025:'03-30',2026:'03-19',2027:'04-07',2028:'03-27'},
+  eid_fitr:{2025:'03-31',2026:'03-20',2027:'03-10',2028:'02-27'},
+  eid_adha:{2025:'06-07',2026:'05-27',2027:'05-17',2028:'05-06'},
+  onam:{2025:'09-05',2026:'08-26',2027:'09-12',2028:'09-01'},
+  dussehra:{2025:'10-02',2026:'10-20',2027:'10-09',2028:'09-27'},
+  diwali:{2025:'10-20',2026:'11-08',2027:'10-29',2028:'10-17'}
+};
+const BUILTIN_FESTIVALS=[
+  {id:'newyear',name:"Happy New Year!",icon:'fa-champagne-glasses',theme:'royal',md:'01-01',msg:'Wishing you a joyful year filled with great music.',local:{tamil:'இனிய புத்தாண்டு நல்வாழ்த்துக்கள்!',malayalam:'പുതുവത്സരാശംസകൾ!',hindi:'नव वर्ष की हार्दिक शुभकामनाएँ!',telugu:'నూతన సంవత్సర శుభాకాంక్షలు!',kannada:'ಹೊಸ ವರ್ಷದ ಶುಭಾಶಯಗಳು!'}},
+  {id:'pongal',name:'Happy Pongal & Makar Sankranti!',icon:'fa-sun',theme:'saffron',movable:'pongal',fallback:'01-14',msg:'May harvest blessings, happiness, and sweet melodies fill your home.',local:{tamil:'இனிய பொங்கல் நல்வாழ்த்துக்கள்!',malayalam:'മകരസംക്രാന്തി ആശംസകൾ!',hindi:'मकर संक्रांति की हार्दिक शुभकामनाएँ!',telugu:'సంక్రాంతి శుభాకాంక్షలు!',kannada:'ಮಕರ ಸಂಕ್ರಾಂತಿ ಶುಭಾಶಯಗಳು!'}},
+  {id:'republic',name:'Happy Republic Day!',icon:'fa-flag',theme:'saffron',md:'01-26',msg:'Celebrating unity, freedom, and the spirit of India.',local:{tamil:'குடியரசு தின நல்வாழ்த்துக்கள்!',malayalam:'റിപ്പബ്ലിക് ദിനാശംസകൾ!',hindi:'गणतंत्र दिवस की हार्दिक शुभकामनाएँ!'}},
+  {id:'valentine',name:"Happy Valentine's Day!",icon:'fa-heart',theme:'rose',md:'02-14',msg:'Share love and timeless romantic songs today.'},
+  {id:'womensday',name:"Happy Women's Day!",icon:'fa-award',theme:'rose',md:'03-08',msg:'Celebrating strength, grace, and inspiration every day.'},
+  {id:'holi',name:'Happy Holi!',icon:'fa-palette',theme:'rose',movable:'holi',msg:'Wishing you a bright festival of colors, laughter, and songs.',local:{hindi:'होली की हार्दिक शुभकामनाएँ!',tamil:'இனிய ஹோலி நல்வாழ்த்துக்கள்!',telugu:'హోలీ శుభాకాంక్షలు!',kannada:'ಹೋಳಿ ಹಬ್ಬದ ಶುಭಾಶಯಗಳು!'}},
+  {id:'ugadi',name:'Happy Ugadi & Gudi Padwa!',icon:'fa-seedling',theme:'emerald',movable:'ugadi',msg:'Wishing you peace, prosperity, and fresh beginnings.',local:{telugu:'ఉగాది శుభాకాంక్షలు!',kannada:'ಯುಗಾದಿ ಹಬ್ಬದ ಶುಭಾಶಯಗಳು!'}},
+  {id:'eid_fitr',name:'Eid Mubarak!',icon:'fa-moon',theme:'emerald',movable:'eid_fitr',msg:'Warm Eid-ul-Fitr wishes of peace, joy, and togetherness. (Date may vary by moon sighting.)',local:{tamil:'இனிய ரம்ஜான் நல்வாழ்த்துக்கள்!',malayalam:'ഈദ് മുബാറക്!',hindi:'ईद मुबारक!'}},
+  {id:'goodfriday',name:'Good Friday',icon:'fa-dove',theme:'royal',easterOffset:-2,msg:'Wishing you quiet reflection, grace, and peace.'},
+  {id:'easter',name:'Happy Easter!',icon:'fa-sun',theme:'gold',easterOffset:0,msg:'Wishing you hope, renewal, and bright blessings today.',local:{tamil:'இனிய ஈஸ்டர் நல்வாழ்த்துக்கள்!',malayalam:'ഈസ്റ്റർ ആശംസകൾ!'}},
+  {id:'tamil_newyear',name:'Happy Tamil New Year (Puthandu)!',icon:'fa-star',theme:'gold',md:'04-14',msg:'Wishing you prosperity, good health, and joyful tunes all year.',local:{tamil:'இனிய தமிழ் புத்தாண்டு நல்வாழ்த்துக்கள்!'}},
+  {id:'vishu',name:'Happy Vishu!',icon:'fa-sun',theme:'gold',md:'04-15',msg:'May this Vishu bring golden blessings and happiness.',local:{malayalam:'വിഷു ആശംസകൾ!'}},
+  {id:'mayday',name:'Happy May Day!',icon:'fa-hands-helping',theme:'crimson',md:'05-01',msg:'Saluting every worker’s dedication and hard work.',local:{tamil:'உழைப்பாளர் தின நல்வாழ்த்துக்கள்!',malayalam:'മെയ് ദിനാശംസകൾ!'}},
+  {id:'eid_adha',name:'Eid-ul-Adha Mubarak!',icon:'fa-moon',theme:'emerald',movable:'eid_adha',msg:'Warm Bakrid wishes of kindness, faith, and joy. (Date may vary by moon sighting.)',local:{tamil:'இனிய பக்ரீத் நல்வாழ்த்துக்கள்!',malayalam:'ബക്രീദ് ആശംസകൾ!',hindi:'ईद-उल-अज़हा मुबारक!'}},
+  {id:'musicday',name:'Happy World Music Day!',icon:'fa-music',theme:'royal',md:'06-21',msg:'Celebrate every beat, melody, and song that moves you.'},
+  {id:'independence',name:'Happy Independence Day!',icon:'fa-flag',theme:'saffron',md:'08-15',msg:'Proudly celebrating India’s freedom and harmony.',local:{tamil:'சுதந்திர தின நல்வாழ்த்துக்கள்!',malayalam:'സ്വാതന്ത്ര്യ ദിനാശംസകൾ!',hindi:'स्वतंत्रता दिवस की हार्दिक शुभकामनाएँ!'}},
+  {id:'onam',name:'Happy Onam!',icon:'fa-spa',theme:'gold',movable:'onam',msg:'Wishing you a joyful Thiruvonam filled with harmony and music.',local:{malayalam:'ഓണാശംസകൾ!',tamil:'இனிய ஓணம் நல்வாழ்த்துக்கள்!'}},
+  {id:'teachersday',name:"Happy Teachers' Day!",icon:'fa-book-open',theme:'royal',md:'09-05',msg:'Grateful wishes to every teacher and mentor.'},
+  {id:'gandhi',name:'Gandhi Jayanti',icon:'fa-dove',theme:'emerald',md:'10-02',msg:'Remembering peace, truth, and harmony.'},
+  {id:'dussehra',name:'Happy Dussehra & Vijayadashami!',icon:'fa-star',theme:'saffron',movable:'dussehra',msg:'Celebrating the triumph of light, wisdom, and goodness.',local:{tamil:'இனிய விஜயதசமி நல்வாழ்த்துக்கள்!',malayalam:'വിജയദശമി ആശംസകൾ!',hindi:'दशहरा की हार्दिक शुभकामनाएँ!',telugu:'దసరా శుభాకాంక్షలు!',kannada:'ದಸರಾ ಹಬ್ಬದ ಶುಭಾಶಯಗಳು!'}},
+  {id:'diwali',name:'Happy Diwali (Deepavali)!',icon:'fa-fire',theme:'gold',movable:'diwali',msg:'May the festival of lights bring joy, peace, and celebration.',local:{tamil:'இனிய தீபாவளி நல்வாழ்த்துக்கள்!',malayalam:'ദീപാവലി ആശംസകൾ!',hindi:'दीपावली की हार्दिक शुभकामनाएँ!',telugu:'దీపావళి శుభాకాంక్షలు!',kannada:'ದೀಪಾವಳಿ ಹಬ್ಬದ ಶುಭಾಶಯಗಳು!'}},
+  {id:'childrensday',name:"Happy Children's Day!",icon:'fa-smile',theme:'rose',md:'11-14',msg:'Wishing smiles, laughter, and wonder to every child.'},
+  {id:'xmas_eve',name:'Warm Christmas Eve Wishes!',icon:'fa-gift',theme:'crimson',md:'12-24',msg:'Cozy tunes and festive cheer as Christmas arrives tomorrow.'},
+  {id:'christmas',name:'Merry Christmas!',icon:'fa-gift',theme:'crimson',md:'12-25',msg:'Wishing you warmth, love, peace, and joyful carols.',local:{tamil:'இனிய கிறிஸ்துமஸ் நல்வாழ்த்துக்கள்!',malayalam:'ക്രിസ്മസ് ആശംസകൾ!',hindi:'क्रिसमस की हार्दिक शुभकामनाएँ!',telugu:'క్రిస్మస్ శుభాకాంక్షలు!',kannada:'ಕ್ರಿಸ್ಮಸ್ ಶುಭಾಶಯಗಳು!'}},
+  {id:'nye',name:"Happy New Year's Eve!",icon:'fa-music',theme:'royal',md:'12-31',msg:'Turn up the music and welcome the new year in style!'}
+];
+const defaultFestCfg=()=>({enabled:true,splash:true,daily:false,local:true,disabled:{},custom:[],override:null});
+function sanitizeFestCfg(raw){
+  if(!raw||typeof raw!=='object'||Array.isArray(raw)) return null;
+  const cfg=defaultFestCfg();
+  if(typeof raw.enabled==='boolean') cfg.enabled=raw.enabled;
+  if(typeof raw.splash==='boolean') cfg.splash=raw.splash;
+  if(typeof raw.daily==='boolean') cfg.daily=raw.daily;
+  if(typeof raw.local==='boolean') cfg.local=raw.local;
+  if(raw.disabled&&typeof raw.disabled==='object'&&!Array.isArray(raw.disabled)) Object.keys(raw.disabled).forEach(k=>{ if(raw.disabled[k]) cfg.disabled[String(k).slice(0,40)]=true; });
+  if(Array.isArray(raw.custom)){
+    cfg.custom=raw.custom.slice(0,100).filter(x=>x&&typeof x==='object'&&x.id&&x.name&&FEST_DATE_RE.test(String(x.date||''))).map(x=>({
+      id:String(x.id).slice(0,40),
+      name:String(x.name).slice(0,60),
+      date:String(x.date),
+      msg:String(x.msg||'Warm wishes from MukeshMusic4U').slice(0,160),
+      theme:FEST_THEMES.has(x.theme)?x.theme:'gold',
+      enabled:x.enabled!==false
+    }));
+  }
+  if(raw.override&&typeof raw.override==='object'&&!Array.isArray(raw.override)&&raw.override.title){
+    cfg.override={
+      title:String(raw.override.title).slice(0,80),
+      msg:String(raw.override.msg||'').slice(0,160),
+      theme:FEST_THEMES.has(raw.override.theme)?raw.override.theme:'royal',
+      until:/^\d{4}-\d{2}-\d{2}$/.test(String(raw.override.until||''))?String(raw.override.until):''
+    };
+  }
+  return cfg;
+}
+function loadFestCfg(){
+  try{ return sanitizeFestCfg(JSON.parse(localStorage.getItem(FEST_KEY)||'null'))||defaultFestCfg(); }
+  catch(e){ return defaultFestCfg(); }
+}
+let festCfg=loadFestCfg(), festSimDate=null, festLastDay=festYmd(new Date());
+function saveFestCfg(){
+  try{ localStorage.setItem(FEST_KEY,JSON.stringify(festCfg)); }catch(e){}
+}
+function festDateForYear(f,year){
+  if(f.custom) return f.date.length===10?(Number(f.date.slice(0,4))===year?f.date:null):`${year}-${f.date}`;
+  if(f.md) return `${year}-${f.md}`;
+  if(f.easterOffset!=null){
+    const e=calcEaster(year); e.setDate(e.getDate()+f.easterOffset); return festYmd(e);
+  }
+  if(f.movable){
+    const md=FEST_MOVABLE[f.movable]&&FEST_MOVABLE[f.movable][year];
+    if(md) return `${year}-${md}`;
+    if(f.fallback) return `${year}-${f.fallback}`;
+  }
+  return null;
+}
+function getActiveFestival(dateObj){
+  if(!festCfg.enabled) return null;
+  const d=dateObj||festSimDate||new Date();
+  const ymd=festYmd(d), year=d.getFullYear();
+  if(festCfg.override&&festCfg.override.title){
+    if(!festCfg.override.until||ymd<=festCfg.override.until){
+      return {id:'override',name:festCfg.override.title,msg:festCfg.override.msg||'Warm wishes from MukeshMusic4U',theme:festCfg.override.theme||'royal',icon:'fa-bullhorn',isOverride:true,ymd};
+    }
+  }
+  for(const f of festCfg.custom){
+    if(f.enabled===false) continue;
+    const match=f.date.length===10?f.date:`${year}-${f.date}`;
+    if(match===ymd) return {id:f.id,name:f.name,msg:f.msg,theme:f.theme,icon:'fa-star',custom:true,ymd};
+  }
+  for(const f of BUILTIN_FESTIVALS){
+    if(festCfg.disabled[f.id]) continue;
+    if(festDateForYear(f,year)===ymd){
+      const loc=(festCfg.local&&f.local&&f.local[homeLang])||'';
+      return {id:f.id,name:f.name,msg:f.msg,sub:loc,theme:f.theme,icon:f.icon||'fa-star',ymd};
+    }
+  }
+  if(festCfg.daily){
+    const hr=d.getHours();
+    const greet=hr<12?'Good Morning!':hr<17?'Good Afternoon!':'Good Evening!';
+    return {id:'daily_'+greet.toLowerCase().replace(/\W+/g,''),name:greet,msg:'Enjoy nonstop music on MukeshMusic4U.',theme:'royal',icon:hr<17?'fa-sun':'fa-moon',daily:true,ymd};
+  }
+  return null;
+}
+function festDismissKey(f){ return f?`${f.ymd}|${f.id}`:''; }
+function isFestDismissed(f){
+  if(!f||festSimDate) return false;
+  try{ return localStorage.getItem(FEST_DISMISS_KEY)===festDismissKey(f); }catch(e){ return false; }
+}
+function renderFestBanner(){
+  const bar=$('fest-banner'), spl=$('spl-fest');
+  const f=getActiveFestival();
+  if(spl){
+    if(f&&festCfg.splash&&!f.daily){
+      spl.innerHTML=`<i class="fas ${esc(f.icon||'fa-star')}" aria-hidden="true"></i><span>${esc(f.name)}</span>`;
+      spl.classList.add('show');
+    }else{
+      spl.classList.remove('show');
+      spl.textContent='';
+    }
+  }
+  if(!bar) return;
+  if(!f||isFestDismissed(f)){
+    bar.className='';
+    return;
+  }
+  bar.className=`show fest-theme-${FEST_THEMES.has(f.theme)?f.theme:'royal'}`;
+  $('fb-ico').innerHTML=`<i class="fas ${esc(f.icon||'fa-star')}" aria-hidden="true"></i>`;
+  $('fb-title').innerHTML=esc(f.name)+(festSimDate?'<span class="adm-preview-tag">Preview</span>':'');
+  $('fb-msg').textContent=f.msg||'';
+  const subParts=[];
+  if(f.sub) subParts.push(f.sub);
+  subParts.push(festSimDate?`Previewing ${festYmd(festSimDate)}`:'From MukeshMusic4U');
+  $('fb-sub').textContent=subParts.join(' • ');
+}
+$('fb-close').addEventListener('click',()=>{
+  const f=getActiveFestival();
+  if(f&&!festSimDate){ try{ localStorage.setItem(FEST_DISMISS_KEY,festDismissKey(f)); }catch(e){} }
+  renderFestBanner();
+});
+function renderAdminPanel(){
+  const today=new Date(), todayYmd=festYmd(today);
+  const active=getActiveFestival(festSimDate||today);
+  $('adm-enabled').checked=festCfg.enabled;
+  $('adm-splash').checked=festCfg.splash;
+  $('adm-daily').checked=festCfg.daily;
+  $('adm-local').checked=festCfg.local;
+  $('adm-today-info').textContent=`Today's local date: ${today.toDateString()} (${todayYmd})${festSimDate?` • Home previewing ${festYmd(festSimDate)}`:''}`;
+  const lp=$('adm-live-preview');
+  if(active){
+    lp.innerHTML=`<div class="fest-theme-${FEST_THEMES.has(active.theme)?active.theme:'royal'}" style="display:flex;align-items:center;gap:.7rem;padding:.75rem .9rem;border-radius:.75rem;border:1px solid rgba(255,255,255,.16)">
+      <div class="fb-ico" style="width:36px;height:36px;font-size:1.05rem"><i class="fas ${esc(active.icon||'fa-star')}"></i></div>
+      <div class="min-w-0 flex-1"><div class="fb-title" style="font-size:.92rem">${esc(active.name)}</div><div class="fb-msg">${esc(active.msg||'')}</div>${active.sub?`<div class="fb-sub">${esc(active.sub)}</div>`:''}</div>
+    </div>`;
+  }else{
+    lp.innerHTML='<div class="sp-muted">No festival greeting is active for this date.</div>';
+  }
+  $('adm-ov-title').value=(festCfg.override&&festCfg.override.title)||'';
+  $('adm-ov-msg').value=(festCfg.override&&festCfg.override.msg)||'';
+  $('adm-ov-theme').value=(festCfg.override&&festCfg.override.theme)||'royal';
+  $('adm-ov-until').value=(festCfg.override&&festCfg.override.until)||'';
+  if(!$('adm-sim-date').value) $('adm-sim-date').value=festSimDate?festYmd(festSimDate):todayYmd;
+  // Build upcoming list for this year + next year
+  const y=today.getFullYear(), rows=[];
+  const addRow=(item,isCustom)=>{
+    let next=festDateForYear(item,y);
+    if(!next||next<todayYmd) next=festDateForYear(item,y+1);
+    const nd=next?festParseYmd(next):null;
+    const diff=nd?Math.round((nd-new Date(y,today.getMonth(),today.getDate()))/86400000):9999;
+    const enabled=isCustom?(item.enabled!==false):!festCfg.disabled[item.id];
+    rows.push({id:item.id,name:item.name,theme:item.theme,date:next||(isCustom?item.date:'—'),diff,enabled,isCustom});
+  };
+  BUILTIN_FESTIVALS.forEach(f=>addRow(f,false));
+  festCfg.custom.forEach(f=>addRow({...f,custom:true},true));
+  rows.sort((a,b)=>a.diff-b.diff||a.name.localeCompare(b.name));
+  $('adm-fest-list').innerHTML=rows.map(r=>{
+    const when=r.diff===0?'Today':r.diff===1?'Tomorrow':r.diff>0&&r.diff<999?`In ${r.diff} days`:r.date;
+    return `<div class="adm-row" data-fid="${esc(r.id)}" data-fcustom="${r.isCustom?1:0}" data-fdate="${esc(r.date)}">
+      <div class="min-w-0 flex-1">
+        <div class="text-sm font-semibold text-white truncate">${esc(r.name)}</div>
+        <div class="sp-muted">${esc(r.date)}${r.isCustom?' • Custom':''}</div>
+      </div>
+      <span class="adm-badge${r.diff===0?' today':r.isCustom?' custom':''}">${esc(when)}</span>
+      <button type="button" class="pl-ic" data-f-prev title="Preview date" aria-label="Preview date"><i class="fas fa-eye"></i></button>
+      <button type="button" class="pl-ic" data-f-tog title="${r.enabled?'Disable':'Enable'}" aria-label="${r.enabled?'Disable':'Enable'}"><i class="fas ${r.enabled?'fa-toggle-on':'fa-toggle-off'}" style="color:${r.enabled?'#22c55e':'#64748b'}"></i></button>
+      ${r.isCustom?'<button type="button" class="pl-ic" data-f-del title="Delete" aria-label="Delete"><i class="fas fa-trash"></i></button>':''}
+    </div>`;
+  }).join('');
+}
+function openAdminPanel(){
+  closeDrawer(); closeFull(); closePanel(); closeTV(); closeSpotifyPanel();
+  $('admin-panel').classList.add('open'); syncScroll(); renderAdminPanel();
+}
+function closeAdminPanel(){ $('admin-panel').classList.remove('open'); syncScroll(); }
+$('dr-admin').addEventListener('click',openAdminPanel);
+$('adm-back').addEventListener('click',closeAdminPanel);
+[['adm-enabled','enabled'],['adm-splash','splash'],['adm-daily','daily'],['adm-local','local']].forEach(([elId,key])=>{
+  $(elId).addEventListener('change',()=>{ festCfg[key]=$(elId).checked; saveFestCfg(); renderFestBanner(); renderAdminPanel(); });
+});
+$('adm-undismiss').addEventListener('click',()=>{
+  try{ localStorage.removeItem(FEST_DISMISS_KEY); }catch(e){}
+  renderFestBanner(); toast("Today's banner restored");
+});
+$('adm-sim-apply').addEventListener('click',()=>{
+  const d=festParseYmd($('adm-sim-date').value);
+  if(!d){ $('adm-sim-result').textContent='Pick a valid date to preview.'; return; }
+  festSimDate=d; renderFestBanner(); renderAdminPanel();
+  const f=getActiveFestival(d);
+  $('adm-sim-result').textContent=f?`Previewing ${festYmd(d)}: "${f.name}" on Home & Splash.`:`No festival greeting on ${festYmd(d)}.`;
+  toast('Date preview active');
+});
+$('adm-sim-reset').addEventListener('click',()=>{
+  festSimDate=null; $('adm-sim-date').value=festYmd(new Date()); $('adm-sim-result').textContent='Showing today’s automatic greeting.';
+  renderFestBanner(); renderAdminPanel(); toast('Back to today');
+});
+$('adm-ov-save').addEventListener('click',()=>{
+  const title=cleanName($('adm-ov-title').value,80);
+  if(!title){ toast('Enter a greeting title'); return; }
+  const until=$('adm-ov-until').value;
+  festCfg.override={
+    title,
+    msg:cleanName($('adm-ov-msg').value,160)||'Warm wishes from MukeshMusic4U',
+    theme:FEST_THEMES.has($('adm-ov-theme').value)?$('adm-ov-theme').value:'royal',
+    until:/^\d{4}-\d{2}-\d{2}$/.test(until)?until:''
+  };
+  saveFestCfg(); renderFestBanner(); renderAdminPanel(); toast('Override saved');
+});
+$('adm-ov-clear').addEventListener('click',()=>{
+  festCfg.override=null; saveFestCfg(); renderFestBanner(); renderAdminPanel(); toast('Override cleared');
+});
+$('adm-new-add').addEventListener('click',()=>{
+  const name=cleanName($('adm-new-name').value,60);
+  const date=String($('adm-new-date').value||'').trim();
+  const msg=cleanName($('adm-new-msg').value,160)||'Warm wishes from MukeshMusic4U';
+  const theme=FEST_THEMES.has($('adm-new-theme').value)?$('adm-new-theme').value:'gold';
+  if(!name){ toast('Enter a festival name'); return; }
+  if(!FEST_DATE_RE.test(date)){ toast('Use MM-DD (annual) or YYYY-MM-DD'); return; }
+  festCfg.custom.unshift({id:uid('cf_'),name,date,msg,theme,enabled:true});
+  $('adm-new-name').value=''; $('adm-new-date').value=''; $('adm-new-msg').value='';
+  saveFestCfg(); renderFestBanner(); renderAdminPanel(); toast('Custom festival added');
+});
+$('adm-fest-list').addEventListener('click',async e=>{
+  const row=e.target.closest('.adm-row'); if(!row) return;
+  const id=row.dataset.fid, isCustom=row.dataset.fcustom==='1';
+  if(e.target.closest('[data-f-prev]')){
+    const d=festParseYmd(row.dataset.fdate);
+    if(d){ $('adm-sim-date').value=festYmd(d); festSimDate=d; renderFestBanner(); renderAdminPanel(); $('adm-sim-result').textContent=`Previewing ${festYmd(d)} on Home.`; toast('Previewing '+festYmd(d)); }
+  }else if(e.target.closest('[data-f-tog]')){
+    if(isCustom){ const f=festCfg.custom.find(x=>x.id===id); if(f) f.enabled=f.enabled===false; }
+    else{ if(festCfg.disabled[id]) delete festCfg.disabled[id]; else festCfg.disabled[id]=true; }
+    saveFestCfg(); renderFestBanner(); renderAdminPanel();
+  }else if(e.target.closest('[data-f-del]')&&isCustom){
+    if(!(await uiConfirm('Delete this custom festival?'))) return;
+    festCfg.custom=festCfg.custom.filter(x=>x.id!==id);
+    saveFestCfg(); renderFestBanner(); renderAdminPanel(); toast('Festival deleted');
+  }
+});
+$('adm-export').addEventListener('click',()=>{
+  const blob=new Blob([JSON.stringify(festCfg,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='mm4u-festivals.json';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  toast('Exported mm4u-festivals.json');
+});
+$('adm-import-btn').addEventListener('click',()=>$('adm-import-file').click());
+$('adm-import-file').addEventListener('change',async e=>{
+  const file=e.target.files&&e.target.files[0]; e.target.value=''; if(!file) return;
+  try{
+    const raw=JSON.parse(await file.text());
+    const cleaned=sanitizeFestCfg(raw);
+    if(!cleaned) throw new Error('Invalid format');
+    festCfg=cleaned; saveFestCfg(); renderFestBanner(); renderAdminPanel();
+    toast('Festival settings imported');
+  }catch(err){ await uiAlert('Invalid JSON file. Please pick a valid exported mm4u-festivals.json file.'); }
+});
+$('adm-reset').addEventListener('click',async()=>{
+  if(!(await uiConfirm('Reset all festival settings and remove custom festivals?'))) return;
+  festCfg=defaultFestCfg(); festSimDate=null;
+  try{ localStorage.removeItem(FEST_DISMISS_KEY); }catch(e){}
+  saveFestCfg(); renderFestBanner(); renderAdminPanel(); toast('Defaults restored');
+});
+renderFestBanner();
+// Automatically switch greetings at midnight if the browser stays open overnight
+setInterval(()=>{
+  const nowDay=festYmd(new Date());
+  if(nowDay!==festLastDay){
+    festLastDay=nowDay;
+    if(!festSimDate){ renderFestBanner(); if($('admin-panel').classList.contains('open')) renderAdminPanel(); }
+  }
+},60000);
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'){
+    const nowDay=festYmd(new Date());
+    if(nowDay!==festLastDay){ festLastDay=nowDay; if(!festSimDate){ renderFestBanner(); if($('admin-panel').classList.contains('open')) renderAdminPanel(); } }
+  }
+});
 </script>
 </body>
 </html>
