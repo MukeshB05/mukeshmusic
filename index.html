@@ -442,7 +442,20 @@ body{max-width:100%;overflow-x:hidden;padding-top:calc(var(--hdr-h) + 10px);padd
 .adm-btns{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.75rem}
 .adm-note{font-size:.76rem;color:#94a3b8;line-height:1.45;margin-top:.4rem}
 .adm-preview-tag{display:inline-flex;align-items:center;gap:.35rem;font-size:.72rem;font-weight:700;color:#fde68a;background:rgba(245,158,11,.18);border:1px solid rgba(245,158,11,.45);border-radius:999px;padding:.16rem .55rem;margin-left:.4rem}
-@media(max-width:480px){#fest-banner{padding:.75rem 2.3rem .75rem .75rem;gap:.6rem}.fb-ico{width:36px;height:36px;font-size:1.05rem}.fb-title{font-size:.9rem}}
+.adm-gate{max-width:26rem;margin:2rem auto;background:#1e293b;border:1px solid #334155;border-radius:1rem;padding:1.4rem;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+.adm-gate-ico{width:52px;height:52px;border-radius:14px;background:rgba(99,102,241,.16);border:1px solid rgba(129,140,248,.35);display:flex;align-items:center;justify-content:center;color:#a5b4fc;font-size:1.35rem;margin:0 auto .8rem}
+.adm-gate h2{text-align:center;font-size:1.15rem;font-weight:800;color:#fff;margin-bottom:.3rem}
+.adm-gate-sub{text-align:center;font-size:.82rem;color:#94a3b8;line-height:1.45;margin-bottom:1rem}
+.adm-pw-wrap{position:relative;display:flex;align-items:center}
+.adm-pw-wrap .adm-in{padding-right:2.4rem}
+.adm-pw-eye{position:absolute;right:.4rem;width:30px;height:30px;border:0;border-radius:.45rem;background:transparent;color:#94a3b8;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.adm-pw-eye:hover{color:#fff}
+.adm-err{display:none;margin-top:.65rem;padding:.55rem .7rem;border-radius:.55rem;background:rgba(220,38,38,.16);border:1px solid rgba(248,113,113,.4);color:#fecaca;font-size:.8rem;line-height:1.4}
+.adm-err.show{display:block}
+.adm-sess{display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);border-radius:.85rem;padding:.7rem .95rem;margin-bottom:.95rem}
+.adm-sess-who{display:flex;align-items:center;gap:.5rem;font-size:.85rem;color:#dcfce7;font-weight:600}
+.adm-sess-who i{color:#4ade80}
+@media(max-width:480px){#fest-banner{padding:.75rem 2.3rem .75rem .75rem;gap:.6rem}.fb-ico{width:36px;height:36px;font-size:1.05rem}.fb-title{font-size:.9rem}.adm-gate{margin:1rem auto;padding:1.1rem}}
 </style>
 </head>
 <body>
@@ -641,6 +654,97 @@ body{max-width:100%;overflow-x:hidden;padding-top:calc(var(--hdr-h) + 10px);padd
     <span style="width:38px"></span>
   </div>
   <div class="adm-wrap">
+    <!-- CREATOR AUTH GATE -->
+    <div id="adm-gate" class="adm-gate">
+      <div class="adm-gate-ico"><i class="fas fa-lock" aria-hidden="true"></i></div>
+      <h2 id="adm-gate-title">Creator Admin Access</h2>
+      <p id="adm-gate-sub" class="adm-gate-sub">Checking admin access status...</p>
+
+      <form id="adm-login-form" style="display:none" autocomplete="on">
+        <div class="adm-field" style="margin-bottom:.65rem">
+          <label for="adm-login-user">Admin Login ID</label>
+          <input type="text" id="adm-login-user" class="adm-in" maxlength="64" autocomplete="username" required placeholder="Enter admin username">
+        </div>
+        <div class="adm-field" style="margin-bottom:.85rem">
+          <label for="adm-login-pass">Password</label>
+          <div class="adm-pw-wrap">
+            <input type="password" id="adm-login-pass" class="adm-in" maxlength="256" autocomplete="current-password" required placeholder="Enter password">
+            <button type="button" class="adm-pw-eye" data-pw-toggle="adm-login-pass" aria-label="Show password"><i class="fas fa-eye"></i></button>
+          </div>
+        </div>
+        <button type="submit" class="pl-btn" id="adm-login-btn" style="width:100%;justify-content:center"><i class="fas fa-sign-in-alt"></i> Sign In</button>
+      </form>
+
+      <form id="adm-setup-form" style="display:none" autocomplete="off">
+        <div class="adm-field" style="margin-bottom:.65rem">
+          <label for="adm-setup-user">Create Admin Login ID</label>
+          <input type="text" id="adm-setup-user" class="adm-in" maxlength="40" autocomplete="username" required placeholder="e.g. mukesh_admin">
+        </div>
+        <div class="adm-field" style="margin-bottom:.65rem">
+          <label for="adm-setup-pass">Create Password (min 8 chars)</label>
+          <div class="adm-pw-wrap">
+            <input type="password" id="adm-setup-pass" class="adm-in" minlength="8" maxlength="256" autocomplete="new-password" required placeholder="Minimum 8 characters">
+            <button type="button" class="adm-pw-eye" data-pw-toggle="adm-setup-pass" aria-label="Show password"><i class="fas fa-eye"></i></button>
+          </div>
+        </div>
+        <div class="adm-field" style="margin-bottom:.85rem">
+          <label for="adm-setup-confirm">Confirm Password</label>
+          <div class="adm-pw-wrap">
+            <input type="password" id="adm-setup-confirm" class="adm-in" minlength="8" maxlength="256" autocomplete="new-password" required placeholder="Re-enter password">
+            <button type="button" class="adm-pw-eye" data-pw-toggle="adm-setup-confirm" aria-label="Show password"><i class="fas fa-eye"></i></button>
+          </div>
+        </div>
+        <button type="submit" class="pl-btn" id="adm-setup-btn" style="width:100%;justify-content:center"><i class="fas fa-user-shield"></i> Create Creator Account</button>
+      </form>
+
+      <div id="adm-static-msg" style="display:none;text-align:center" class="adm-note">
+        Admin login is verified on the server — no password is stored inside browser code. When hosting on a static host (like Cloudflare Pages), connect a backend endpoint or Pages Functions with <code>ADMIN_USERNAME</code> and <code>ADMIN_PASSWORD</code> secrets to unlock editing. Built-in automatic festival greetings continue working for all visitors.
+      </div>
+      <div id="adm-gate-err" class="adm-err" role="alert"></div>
+    </div>
+
+    <!-- PROTECTED ADMIN WORKSPACE (only shown after server-verified sign-in) -->
+    <div id="adm-body" style="display:none">
+      <div class="adm-sess">
+        <div class="adm-sess-who"><i class="fas fa-user-shield"></i><span id="adm-who">Signed in as Creator</span></div>
+        <div class="adm-btns" style="margin-top:0">
+          <button type="button" class="pl-btn sec" id="adm-pw-open"><i class="fas fa-key"></i> Change Password</button>
+          <button type="button" class="pl-btn danger" id="adm-logout"><i class="fas fa-sign-out-alt"></i> Sign Out</button>
+        </div>
+      </div>
+
+      <form id="adm-pw-card" class="adm-card" style="display:none" autocomplete="off">
+        <h3><i class="fas fa-key"></i>Change Admin Password</h3>
+        <div class="adm-grid">
+          <div class="adm-field">
+            <label for="adm-pw-cur">Current Password</label>
+            <div class="adm-pw-wrap">
+              <input type="password" id="adm-pw-cur" class="adm-in" maxlength="256" autocomplete="current-password" required>
+              <button type="button" class="adm-pw-eye" data-pw-toggle="adm-pw-cur" aria-label="Show password"><i class="fas fa-eye"></i></button>
+            </div>
+          </div>
+          <div class="adm-field">
+            <label for="adm-pw-new">New Password (min 8 chars)</label>
+            <div class="adm-pw-wrap">
+              <input type="password" id="adm-pw-new" class="adm-in" minlength="8" maxlength="256" autocomplete="new-password" required>
+              <button type="button" class="adm-pw-eye" data-pw-toggle="adm-pw-new" aria-label="Show password"><i class="fas fa-eye"></i></button>
+            </div>
+          </div>
+          <div class="adm-field">
+            <label for="adm-pw-confirm">Confirm New Password</label>
+            <div class="adm-pw-wrap">
+              <input type="password" id="adm-pw-confirm" class="adm-in" minlength="8" maxlength="256" autocomplete="new-password" required>
+              <button type="button" class="adm-pw-eye" data-pw-toggle="adm-pw-confirm" aria-label="Show password"><i class="fas fa-eye"></i></button>
+            </div>
+          </div>
+        </div>
+        <div class="adm-btns">
+          <button type="submit" class="pl-btn" id="adm-pw-save"><i class="fas fa-save"></i> Update Password</button>
+          <button type="button" class="pl-btn sec" id="adm-pw-cancel">Cancel</button>
+        </div>
+        <div id="adm-pw-err" class="adm-err" role="alert"></div>
+      </form>
+
     <div class="adm-card">
       <h3><i class="fas fa-calendar-day"></i>Automatic Festival Wishes Status</h3>
       <div id="adm-today-info" class="sp-muted" style="margin-bottom:.65rem"></div>
@@ -654,7 +758,7 @@ body{max-width:100%;overflow-x:hidden;padding-top:calc(var(--hdr-h) + 10px);padd
       <div class="adm-btns">
         <button type="button" class="pl-btn sec" id="adm-undismiss"><i class="fas fa-eye"></i> Show Today's Banner Again</button>
       </div>
-      <p class="adm-note">Built-in festival greetings switch automatically every day for all visitors (including exact multi-year lunar dates and calculated Easter/Good Friday). Custom edits below are saved on this device.</p>
+      <p class="adm-note">Built-in festival greetings switch automatically every day for all visitors (including exact multi-year lunar dates and calculated Easter/Good Friday). Changes saved while signed in apply globally through the server.</p>
     </div>
 
     <div class="adm-card">
@@ -748,6 +852,7 @@ body{max-width:100%;overflow-x:hidden;padding-top:calc(var(--hdr-h) + 10px);padd
         <input type="file" id="adm-import-file" accept="application/json,.json" style="display:none">
         <button type="button" class="pl-btn danger" id="adm-reset"><i class="fas fa-undo"></i> Reset Defaults</button>
       </div>
+    </div>
     </div>
   </div>
 </section>
@@ -867,7 +972,7 @@ body{max-width:100%;overflow-x:hidden;padding-top:calc(var(--hdr-h) + 10px);padd
   <button class="dr-item" id="dr-spotify"><i class="fab fa-spotify" style="color:#1db954"></i>Spotify Import</button>
   <button class="dr-item" id="dr-tv"><i class="fas fa-tv"></i>Live TV</button>
   <button class="dr-item" id="dr-install"><i class="fas fa-mobile-alt" style="color:#38bdf8"></i>Install App</button>
-  <button class="dr-item" id="dr-admin"><i class="fas fa-sliders-h" style="color:#f59e0b"></i>Admin Panel</button>
+  <button class="dr-item" id="dr-admin"><i class="fas fa-lock" style="color:#f59e0b"></i>Admin Access</button>
   <button class="dr-item" id="dr-dev"><i class="fas fa-code"></i>Developer Option<i class="fas fa-chevron-down" style="margin-left:auto;font-size:.7rem"></i></button>
   <div id="dev-sub">
     <img class="dev-img" id="dev-img" src="/image/MukeshB.png" alt="Developer">
@@ -3810,8 +3915,119 @@ function loadFestCfg(){
   catch(e){ return defaultFestCfg(); }
 }
 let festCfg=loadFestCfg(), festSimDate=null, festLastDay=festYmd(new Date());
-function saveFestCfg(){
+let adminToken='', adminUser='', adminEnvManaged=false;
+function admErr(elId,msg){
+  const el=$(elId); if(!el) return;
+  el.textContent=msg||''; el.classList.toggle('show',Boolean(msg));
+}
+function admClearForms(){
+  ['adm-login-pass','adm-setup-pass','adm-setup-confirm','adm-pw-cur','adm-pw-new','adm-pw-confirm'].forEach(id=>{ const el=$(id); if(el) el.value=''; });
+  admErr('adm-gate-err',''); admErr('adm-pw-err','');
+  const pwc=$('adm-pw-card'); if(pwc) pwc.style.display='none';
+}
+function admLock(msg){
+  adminToken=''; adminUser='';
+  admClearForms();
+  $('adm-body').style.display='none';
+  $('adm-gate').style.display='block';
+  $('adm-login-form').style.display='block';
+  $('adm-setup-form').style.display='none';
+  $('adm-static-msg').style.display='none';
+  $('adm-gate-title').textContent='Creator Admin Login';
+  $('adm-gate-sub').textContent='Sign in with your creator login ID and password to manage festival wishes.';
+  if(msg) admErr('adm-gate-err',msg);
+}
+function admShowWorkspace(){
+  $('adm-gate').style.display='none';
+  $('adm-body').style.display='block';
+  $('adm-who').textContent=`Signed in as ${adminUser||'Creator'}`;
+  $('adm-pw-open').style.display=adminEnvManaged?'none':'inline-flex';
+  renderAdminPanel();
+}
+async function admApi(url,opts={}){
+  const headers={'Accept':'application/json',...(opts.headers||{})};
+  if(opts.body!==undefined) headers['Content-Type']='application/json';
+  if(adminToken) headers['Authorization']=`Bearer ${adminToken}`;
+  const res=await fetch(url,{...opts,headers,cache:'no-store'});
+  const ct=(res.headers.get('content-type')||'').toLowerCase();
+  if(!ct.includes('application/json')) throw new Error('STATIC_HOST');
+  const data=await res.json().catch(()=>({}));
+  return {ok:res.ok,status:res.status,data};
+}
+async function admCheckAccess(){
+  admErr('adm-gate-err','');
+  if(!adminToken){
+    $('adm-body').style.display='none';
+    $('adm-gate').style.display='block';
+    $('adm-login-form').style.display='none';
+    $('adm-setup-form').style.display='none';
+    $('adm-static-msg').style.display='none';
+    $('adm-gate-title').textContent='Creator Admin Access';
+    $('adm-gate-sub').textContent='Checking admin access status...';
+  }
+  try{
+    const r=await admApi('/api/admin/status');
+    if(!r.ok) throw new Error('STATUS_FAIL');
+    adminEnvManaged=Boolean(r.data.envManaged);
+    if(r.data.authenticated&&adminToken){
+      adminUser=r.data.username||adminUser;
+      admShowWorkspace();
+      return;
+    }
+    adminToken=''; adminUser='';
+    $('adm-body').style.display='none';
+    $('adm-gate').style.display='block';
+    if(!r.data.configured){
+      $('adm-gate-title').textContent='First-Time Creator Setup';
+      $('adm-gate-sub').textContent='Set your private Admin Login ID and Password once. After saving, this setup locks permanently.';
+      $('adm-setup-form').style.display='block';
+      $('adm-login-form').style.display='none';
+      $('adm-static-msg').style.display='none';
+    }else{
+      $('adm-gate-title').textContent='Creator Admin Login';
+      $('adm-gate-sub').textContent='Sign in with your creator login ID and password to manage festival wishes.';
+      $('adm-login-form').style.display='block';
+      $('adm-setup-form').style.display='none';
+      $('adm-static-msg').style.display='none';
+    }
+  }catch(e){
+    adminToken=''; adminUser='';
+    $('adm-body').style.display='none';
+    $('adm-gate').style.display='block';
+    $('adm-login-form').style.display='none';
+    $('adm-setup-form').style.display='none';
+    $('adm-static-msg').style.display='block';
+    $('adm-gate-title').textContent='Creator Admin Access';
+    $('adm-gate-sub').textContent='Server login check is unavailable on this host.';
+  }
+}
+async function syncServerFestivals(){
+  try{
+    const res=await fetch('/api/festivals',{headers:{'Accept':'application/json'},cache:'no-store'});
+    const ct=(res.headers.get('content-type')||'').toLowerCase();
+    if(!res.ok||!ct.includes('application/json')) return;
+    const data=await res.json();
+    const cleaned=sanitizeFestCfg(data&&data.config);
+    if(cleaned){
+      festCfg=cleaned;
+      try{ localStorage.setItem(FEST_KEY,JSON.stringify(festCfg)); }catch(e){}
+      renderFestBanner();
+      if($('admin-panel').classList.contains('open')&&adminToken) renderAdminPanel();
+    }
+  }catch(e){}
+}
+async function saveFestCfg(){
   try{ localStorage.setItem(FEST_KEY,JSON.stringify(festCfg)); }catch(e){}
+  if(!adminToken) return false;
+  try{
+    const r=await admApi('/api/festivals',{method:'PUT',body:JSON.stringify(festCfg)});
+    if(r.status===401){ admLock('Your session expired. Please sign in again.'); return false; }
+    if(!r.ok){ toast(r.data&&r.data.error||'Could not save to server'); return false; }
+    return true;
+  }catch(e){
+    toast('Offline: saved locally for now');
+    return false;
+  }
 }
 function festDateForYear(f,year){
   if(f.custom) return f.date.length===10?(Number(f.date.slice(0,4))===year?f.date:null):`${year}-${f.date}`;
@@ -3941,11 +4157,77 @@ function renderAdminPanel(){
 }
 function openAdminPanel(){
   closeDrawer(); closeFull(); closePanel(); closeTV(); closeSpotifyPanel();
-  $('admin-panel').classList.add('open'); syncScroll(); renderAdminPanel();
+  $('admin-panel').classList.add('open'); syncScroll(); admCheckAccess();
 }
 function closeAdminPanel(){ $('admin-panel').classList.remove('open'); syncScroll(); }
 $('dr-admin').addEventListener('click',openAdminPanel);
 $('adm-back').addEventListener('click',closeAdminPanel);
+document.querySelectorAll('[data-pw-toggle]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const inp=$(btn.dataset.pwToggle); if(!inp) return;
+    const show=inp.type==='password'; inp.type=show?'text':'password';
+    btn.setAttribute('aria-label',show?'Hide password':'Show password');
+    icon(btn,show?'fas fa-eye-slash':'fas fa-eye');
+  });
+});
+$('adm-login-form').addEventListener('submit',async e=>{
+  e.preventDefault(); admErr('adm-gate-err','');
+  const username=($('adm-login-user').value||'').trim(), password=$('adm-login-pass').value||'';
+  if(!username||!password){ admErr('adm-gate-err','Enter both login ID and password.'); return; }
+  const btn=$('adm-login-btn'); btn.disabled=true;
+  try{
+    const r=await admApi('/api/admin/login',{method:'POST',body:JSON.stringify({username,password})});
+    if(!r.ok){ admErr('adm-gate-err',r.data&&r.data.error||'Invalid login ID or password.'); $('adm-login-pass').value=''; return; }
+    adminToken=r.data.token||''; adminUser=r.data.username||username;
+    admClearForms(); await syncServerFestivals(); admShowWorkspace(); toast('Signed in as '+adminUser);
+  }catch(err){
+    admErr('adm-gate-err','Could not reach the server to verify your login.');
+  }finally{ btn.disabled=false; }
+});
+$('adm-setup-form').addEventListener('submit',async e=>{
+  e.preventDefault(); admErr('adm-gate-err','');
+  const username=($('adm-setup-user').value||'').trim();
+  const password=$('adm-setup-pass').value||'', confirm=$('adm-setup-confirm').value||'';
+  if(password!==confirm){ admErr('adm-gate-err','Passwords do not match.'); return; }
+  const btn=$('adm-setup-btn'); btn.disabled=true;
+  try{
+    const r=await admApi('/api/admin/setup',{method:'POST',body:JSON.stringify({username,password})});
+    if(!r.ok){ admErr('adm-gate-err',r.data&&r.data.error||'Could not create creator account.'); return; }
+    adminToken=r.data.token||''; adminUser=r.data.username||username;
+    admClearForms(); await syncServerFestivals(); admShowWorkspace(); toast('Creator account created');
+  }catch(err){
+    admErr('adm-gate-err','Could not reach the server to save creator account.');
+  }finally{ btn.disabled=false; }
+});
+$('adm-logout').addEventListener('click',async()=>{
+  try{ if(adminToken) await admApi('/api/admin/logout',{method:'POST'}); }catch(e){}
+  admLock(''); toast('Signed out');
+});
+$('adm-pw-open').addEventListener('click',()=>{
+  const c=$('adm-pw-card'); c.style.display=c.style.display==='none'?'block':'none'; admErr('adm-pw-err','');
+});
+$('adm-pw-cancel').addEventListener('click',()=>{
+  $('adm-pw-card').style.display='none'; admErr('adm-pw-err','');
+  ['adm-pw-cur','adm-pw-new','adm-pw-confirm'].forEach(id=>{ $(id).value=''; });
+});
+$('adm-pw-card').addEventListener('submit',async e=>{
+  e.preventDefault(); admErr('adm-pw-err','');
+  const currentPassword=$('adm-pw-cur').value||'';
+  const newPassword=$('adm-pw-new').value||'', confirm=$('adm-pw-confirm').value||'';
+  if(newPassword!==confirm){ admErr('adm-pw-err','New passwords do not match.'); return; }
+  const btn=$('adm-pw-save'); btn.disabled=true;
+  try{
+    const r=await admApi('/api/admin/change-password',{method:'POST',body:JSON.stringify({currentPassword,newPassword})});
+    if(r.status===401&&/sign-in/i.test(r.data&&r.data.error||'')){ admLock('Session expired. Sign in again.'); return; }
+    if(!r.ok){ admErr('adm-pw-err',r.data&&r.data.error||'Could not update password.'); return; }
+    adminToken=r.data.token||adminToken;
+    ['adm-pw-cur','adm-pw-new','adm-pw-confirm'].forEach(id=>{ $(id).value=''; });
+    $('adm-pw-card').style.display='none';
+    toast('Password updated');
+  }catch(err){
+    admErr('adm-pw-err','Could not reach the server.');
+  }finally{ btn.disabled=false; }
+});
 [['adm-enabled','enabled'],['adm-splash','splash'],['adm-daily','daily'],['adm-local','local']].forEach(([elId,key])=>{
   $(elId).addEventListener('change',()=>{ festCfg[key]=$(elId).checked; saveFestCfg(); renderFestBanner(); renderAdminPanel(); });
 });
@@ -4031,18 +4313,19 @@ $('adm-reset').addEventListener('click',async()=>{
   saveFestCfg(); renderFestBanner(); renderAdminPanel(); toast('Defaults restored');
 });
 renderFestBanner();
+syncServerFestivals();
 // Automatically switch greetings at midnight if the browser stays open overnight
 setInterval(()=>{
   const nowDay=festYmd(new Date());
   if(nowDay!==festLastDay){
     festLastDay=nowDay;
-    if(!festSimDate){ renderFestBanner(); if($('admin-panel').classList.contains('open')) renderAdminPanel(); }
+    if(!festSimDate){ renderFestBanner(); if($('admin-panel').classList.contains('open')&&adminToken) renderAdminPanel(); }
   }
 },60000);
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='visible'){
     const nowDay=festYmd(new Date());
-    if(nowDay!==festLastDay){ festLastDay=nowDay; if(!festSimDate){ renderFestBanner(); if($('admin-panel').classList.contains('open')) renderAdminPanel(); } }
+    if(nowDay!==festLastDay){ festLastDay=nowDay; if(!festSimDate){ renderFestBanner(); if($('admin-panel').classList.contains('open')&&adminToken) renderAdminPanel(); } }
   }
 });
 </script>

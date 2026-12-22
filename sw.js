@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mm4u-shell-v13';
+const CACHE_NAME = 'mm4u-shell-v14';
 const APP_SHELL = [
   '/',
   '/manifest.json',
@@ -79,9 +79,10 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Never intercept service worker update checks or live connectivity pings
+  // Never intercept service worker update checks, API calls, or live connectivity pings
   if (url.origin === self.location.origin) {
     if (url.pathname === '/sw.js') return;
+    if (url.pathname.startsWith('/api/')) return;
     if (url.pathname === '/manifest.json' && url.search) return;
   }
 
