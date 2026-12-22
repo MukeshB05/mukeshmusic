@@ -21,6 +21,8 @@ const BLOCKED_FILES = new Set([
   '/yarn.lock',
   '/pnpm-lock.yaml',
   '/metadata.json',
+  '/_headers',
+  '/_redirects',
 ]);
 
 app.use((req, res, next) => {

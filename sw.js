@@ -1,7 +1,6 @@
-const CACHE_NAME = 'mm4u-shell-v4';
+const CACHE_NAME = 'mm4u-shell-v6';
 const APP_SHELL = [
   '/',
-  '/index.html',
   '/manifest.json',
   '/favicon.ico',
   '/image/MukeshMusic4ULogoReveal.gif',
@@ -13,16 +12,39 @@ const APP_SHELL = [
 ];
 const CDN_ORIGIN = 'https://cdnjs.cloudflare.com';
 
+// Strip Cloudflare Pages 308 redirect flag so Safari/iOS accept cached navigate responses
+async function cleanResponse(res) {
+  if (!res || !res.redirected) return res;
+  const body = await res.clone().blob();
+  return new Response(body, {
+    status: res.status,
+    statusText: res.statusText,
+    headers: res.headers
+  });
+}
+
+function isValidShellAsset(pathname, res) {
+  if (!res || !res.ok) return false;
+  const ct = (res.headers.get('content-type') || '').toLowerCase();
+  if (pathname.startsWith('/image/') && ct.includes('text/html')) return false;
+  return true;
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
       await Promise.allSettled(
-        APP_SHELL.map((url) => {
-          const isExternal = url.startsWith('http');
-          const req = isExternal ? new Request(url, { mode: 'cors' }) : url;
-          return fetch(req, isExternal ? undefined : { cache: 'no-cache' })
-            .then((res) => (res && res.ok ? cache.put(url, res) : null))
-            .catch(() => null);
+        APP_SHELL.map(async (url) => {
+          try {
+            const isExternal = url.startsWith('http');
+            const req = isExternal ? new Request(url, { mode: 'cors' }) : url;
+            const res = await fetch(req, isExternal ? undefined : { cache: 'no-cache' });
+            const pathname = isExternal ? '' : url;
+            if (!isExternal && !isValidShellAsset(pathname, res)) return;
+            if (!res || !res.ok) return;
+            const toCache = isExternal ? res : await cleanResponse(res);
+            await cache.put(url, toCache);
+          } catch {}
         })
       );
     }).then(() => self.skipWaiting())
@@ -52,8 +74,11 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Never intercept service worker update checks
-  if (url.origin === self.location.origin && url.pathname === '/sw.js') return;
+  // Never intercept service worker update checks or live connectivity pings
+  if (url.origin === self.location.origin) {
+    if (url.pathname === '/sw.js') return;
+    if (url.pathname === '/manifest.json' && url.search) return;
+  }
 
   // Immutable versioned CDN assets (Tailwind, Font Awesome CSS/fonts, lamejs): cache-first for full offline UI fidelity
   if (url.origin === CDN_ORIGIN) {
@@ -78,26 +103,27 @@ self.addEventListener('fetch', (event) => {
   if (req.mode === 'navigate') {
     event.respondWith(
       fetch(req, { cache: 'no-cache' })
-        .then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', copy)).catch(() => {});
+        .then(async (res) => {
+          const clean = await cleanResponse(res);
+          if (clean && clean.ok) {
+            const copy = clean.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put('/', copy)).catch(() => {});
           }
-          return res;
+          return clean;
         })
-        .catch(() =>
-          caches.match('/index.html', { ignoreSearch: true }).then((cached) => cached || caches.match('/'))
-        )
+        .catch(() => caches.match('/'))
     );
     return;
   }
 
   event.respondWith(
     fetch(req, { cache: 'no-cache' })
-      .then((res) => {
-        if (res && res.ok) {
-          const copy = res.clone();
+      .then(async (res) => {
+        if (isValidShellAsset(url.pathname, res)) {
+          const clean = await cleanResponse(res);
+          const copy = clean.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+          return clean;
         }
         return res;
       })
