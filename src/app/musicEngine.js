@@ -114,7 +114,7 @@ const icon = (el,cls) => el.querySelector('i').className = cls;
 let toastT;
 function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2000); }
 function syncScroll(){
-  const lock=$('full-player').classList.contains('open')||$('pl-panel').classList.contains('open')||$('tv-panel').classList.contains('open')||$('spotify-panel').classList.contains('open')||$('admin-panel').classList.contains('open');
+  const lock=$('full-player').classList.contains('open')||$('pl-panel').classList.contains('open')||$('tv-panel').classList.contains('open')||$('spotify-panel').classList.contains('open')||Boolean($('admin-panel')?.classList.contains('open'));
   document.body.style.overflow=lock?'hidden':'';
 }
 
@@ -1694,7 +1694,7 @@ document.addEventListener('keydown',e=>{
   else if(drawer.classList.contains('open')) closeDrawer();
   else if($('tv-panel').classList.contains('open')) closeTV();
   else if($('spotify-panel').classList.contains('open')){ if(spDetailItem) closeSpDetail(); else closeSpotifyPanel(); }
-  else if($('admin-panel').classList.contains('open')) cb.onCloseAdmin?.();
+  else if($('admin-panel')?.classList.contains('open')) cb.onCloseAdmin?.();
   else if($('pl-panel').classList.contains('open')) closePanel();
 });
 
@@ -2029,7 +2029,11 @@ if(clearBtn) clearBtn.onclick=async e=>{
   if(viewLiked) showLiked();
 };
 
-window.addEventListener('load',async()=>{
+const runOnLoad=(fn)=>{
+  if(document.readyState!=='loading') fn();
+  else window.addEventListener('DOMContentLoaded',fn,{once:true});
+};
+runOnLoad(async()=>{
   await offInit();
   updateOnlineBanner();
   if(!isAppOnline()){
@@ -2041,7 +2045,7 @@ window.addEventListener('load',async()=>{
 });
 // Register service worker for offline app shell (always check server for updates when online)
 if('serviceWorker' in navigator){
-  window.addEventListener('load',()=>{
+  runOnLoad(()=>{
     navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(reg=>{
       swReg=reg;
       if(isAppOnline()) reg.update().catch(()=>{});
