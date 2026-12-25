@@ -1323,7 +1323,7 @@ $('pl-name').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefau
 $('dr-playlists').onclick=openPanel;
 
 /* ---- LIVE TV + WAKE LOCK (wake lock is active only while Live TV is open) ---- */
-const TV_URL='https://tv23.mukeshlive.workers.dev';
+const TV_URL='https://dreamly5tv2.pages.dev';
 let wakeLock=null, wakeLockStatus='Inactive';      // 'Active' / 'Inactive'
 
 async function requestWakeLock(){
